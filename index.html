@@ -17,6 +17,8 @@
             --warning-text: #92400e;
             --info-bg: #e0f2fe;
             --info-text: #075985;
+            --purple-bg: #f3e8ff;
+            --purple-text: #6b21a8;
             --success-bg: #dcfce7;
             --success-text: #166534;
             --danger: #dc2626;
@@ -233,6 +235,8 @@
         .btn-sm { padding: 7px 13px; font-size: 0.85rem; }
         .btn-info { background-color: #0284c7; }
         .btn-info:hover { background-color: #0369a1; }
+        .btn-purple { background-color: #7e22ce; }
+        .btn-purple:hover { background-color: #6b21a8; }
         .btn-success { background-color: #16a34a; }
         .btn-success:hover { background-color: #15803d; }
         .btn-danger { background-color: var(--danger); }
@@ -302,7 +306,8 @@
 
         .badge-pendente { background-color: var(--warning-bg); color: var(--warning-text); }
         .badge-produzido { background-color: var(--info-bg); color: var(--info-text); }
-        .badge-concluido { background-color: var(--success-bg); color: var(--success-text); }
+        .badge-pag-pendente { background-color: var(--purple-bg); color: var(--purple-text); }
+        .badge-pag-liberado { background-color: var(--success-bg); color: var(--success-text); }
         .badge-shopee { background: #ffedd5; color: #c2410c; }
         .badge-ml { background: #fef9c3; color: #854d0e; }
         .badge-direto { background: #dbeafe; color: #1e40af; }
@@ -553,7 +558,8 @@
                 <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos</button>
                 <button class="filter-btn" onclick="filtrarVendas('PENDENTE', this)">Pendentes (Produzir)</button>
                 <button class="filter-btn" onclick="filtrarVendas('PRODUZIDO', this)">Produzidos (Aguard. Envio)</button>
-                <button class="filter-btn" onclick="filtrarVendas('CONCLUIDO', this)">Concluídos</button>
+                <button class="filter-btn" onclick="filtrarVendas('PAGAMENTO_PENDENTE', this)">Pagamento Pendente</button>
+                <button class="filter-btn" onclick="filtrarVendas('PAGAMENTO_LIBERADO', this)">Pagamento Liberado</button>
             </div>
             <div class="item-list" id="lista-vendas"></div>
         </div>
@@ -612,7 +618,8 @@
                     <label>Considerar Status</label>
                     <select id="rel-status" onchange="gerarRelatorio()">
                         <option value="TODOS">Todos os Pedidos</option>
-                        <option value="CONCLUIDO">Apenas Concluídos</option>
+                        <option value="ENVIADOS_E_LIBERADOS">Enviados + Pagamento Liberado</option>
+                        <option value="PAGAMENTO_LIBERADO">Apenas Pagamento Liberado</option>
                     </select>
                 </div>
             </div>
@@ -700,6 +707,13 @@
     let ultimoRelatorioLinhas = [];
     let ultimoRelatorioCanalLinhas = [];
 
+    // Normaliza status antigos ('CONCLUIDO') para 'PAGAMENTO_PENDENTE' (enviado aguardando liberação)
+    function normalizarStatus(status) {
+        const s = String(status || 'PENDENTE').trim().toUpperCase();
+        if (s === 'CONCLUIDO') return 'PAGAMENTO_PENDENTE';
+        return s;
+    }
+
     function showToast(msg) {
         const toast = document.getElementById('toast');
         toast.textContent = msg;
@@ -769,7 +783,7 @@
             document.getElementById('login-url').type = "password";
 
             produtos = data.produtos || [];
-            vendas = data.vendas || [];
+            vendas = (data.vendas || []).map(v => ({ ...v, status: normalizarStatus(v.status) }));
 
             mostrarSistema();
             renderProdutos();
@@ -829,7 +843,7 @@
                 return;
             }
             produtos = data.produtos || [];
-            vendas = data.vendas || [];
+            vendas = (data.vendas || []).map(v => ({ ...v, status: normalizarStatus(v.status) }));
             renderProdutos();
             renderVendas();
             popularFiltroMeses();
@@ -1131,10 +1145,12 @@
         venda.status = novoStatus;
         renderVendas();
 
-        const msg = novoStatus === 'PRODUZIDO'
-            ? `Pedido "${venda.cliente}" marcado como PRODUZIDO (aguardando envio)!`
-            : `Pedido "${venda.cliente}" marcado como CONCLUÍDO!`;
-        showToast(msg);
+        const mensagens = {
+            'PRODUZIDO': `Pedido "${venda.cliente}" marcado como PRODUZIDO (aguardando envio)!`,
+            'PAGAMENTO_PENDENTE': `Envio concluído para "${venda.cliente}"! Status: Pagamento Pendente.`,
+            'PAGAMENTO_LIBERADO': `Pagamento LIBERADO para "${venda.cliente}"!`
+        };
+        showToast(mensagens[novoStatus] || "Status atualizado!");
 
         try {
             await enviarParaGoogle({
@@ -1173,9 +1189,12 @@
 
             if (v.status === 'PRODUZIDO') {
                 badgeStatus = `<span class="badge badge-produzido">Produzido • Aguard. Envio</span>`;
-                acaoHtml = `<button class="btn btn-sm btn-success" onclick="alterarStatusVenda('${v.id}', 'CONCLUIDO')">✓ Concluir Envio</button>`;
-            } else if (v.status === 'CONCLUIDO') {
-                badgeStatus = `<span class="badge badge-concluido">Concluído</span>`;
+                acaoHtml = `<button class="btn btn-sm btn-purple" onclick="alterarStatusVenda('${v.id}', 'PAGAMENTO_PENDENTE')">✓ Concluir Envio</button>`;
+            } else if (v.status === 'PAGAMENTO_PENDENTE') {
+                badgeStatus = `<span class="badge badge-pag-pendente">Enviado • Pagamento Pendente</span>`;
+                acaoHtml = `<button class="btn btn-sm btn-success" onclick="alterarStatusVenda('${v.id}', 'PAGAMENTO_LIBERADO')">💲 Liberar Pagamento</button>`;
+            } else if (v.status === 'PAGAMENTO_LIBERADO') {
+                badgeStatus = `<span class="badge badge-pag-liberado">Pagamento Liberado</span>`;
                 acaoHtml = ``;
             }
 
@@ -1243,7 +1262,14 @@
 
         const vendasFiltradas = vendas.filter(v => {
             const matchMes = mesFiltro === 'TODOS' || extrairMesAno(v.data) === mesFiltro;
-            const matchStatus = statusFiltro === 'TODOS' || v.status === statusFiltro;
+            let matchStatus = true;
+
+            if (statusFiltro === 'ENVIADOS_E_LIBERADOS') {
+                matchStatus = (v.status === 'PAGAMENTO_PENDENTE' || v.status === 'PAGAMENTO_LIBERADO');
+            } else if (statusFiltro === 'PAGAMENTO_LIBERADO') {
+                matchStatus = (v.status === 'PAGAMENTO_LIBERADO');
+            }
+
             return matchMes && matchStatus;
         });
 
@@ -1286,7 +1312,6 @@
 
                 resumoCanais[canal].qtd += item.qtd;
 
-                // Agrupamento geral por produto
                 if (!mapaProdutos[nome]) {
                     mapaProdutos[nome] = { nome, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0, gramas: 0 };
                 }
@@ -1297,7 +1322,6 @@
                 mapaProdutos[nome].lucro += lucroItem;
                 mapaProdutos[nome].gramas += gramasItem;
 
-                // Agrupamento por Canal + Produto
                 const chaveCanalProd = `${canal}__${nome}`;
                 if (!mapaCanalProduto[chaveCanalProd]) {
                     mapaCanalProduto[chaveCanalProd] = { canal, nome, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0, gramas: 0 };
@@ -1313,7 +1337,6 @@
             });
         });
 
-        // KPIs gerais
         document.getElementById('kpi-faturado').textContent = `R$ ${totFaturado.toFixed(2)}`;
         document.getElementById('kpi-taxas').textContent = `R$ ${totTaxas.toFixed(2)}`;
         document.getElementById('kpi-producao').textContent = `R$ ${totProducao.toFixed(2)}`;
@@ -1322,7 +1345,6 @@
             ? `${totGramas}g (${(totGramas/1000).toFixed(2)}kg)` 
             : `${totGramas}g`;
 
-        // Cards por Canal (Shopee, ML, Direto)
         const canaisGrid = document.getElementById('resumo-canais-grid');
         canaisGrid.innerHTML = '';
         const ordemCanais = [
@@ -1348,7 +1370,6 @@
             `;
         });
 
-        // Tabela Detalhada por Canal + Produto
         const tbodyCanal = document.getElementById('tabela-canal-produto-body');
         tbodyCanal.innerHTML = '';
         ultimoRelatorioCanalLinhas = Object.values(mapaCanalProduto).sort((a, b) => {
@@ -1357,7 +1378,7 @@
         });
 
         if (ultimoRelatorioCanalLinhas.length === 0) {
-            tbodyCanal.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-muted);">Nenhuma venda encontrada para este período.</td></tr>`;
+            tbodyCanal.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-muted);">Nenhuma venda encontrada para este filtro.</td></tr>`;
         } else {
             ultimoRelatorioCanalLinhas.forEach(r => {
                 let badgeClass = 'badge-direto';
@@ -1379,13 +1400,12 @@
             });
         }
 
-        // Tabela Consolidada Geral por Produto
         const tbody = document.getElementById('tabela-relatorio-body');
         tbody.innerHTML = '';
         ultimoRelatorioLinhas = Object.values(mapaProdutos).sort((a, b) => b.qtd - a.qtd);
 
         if (ultimoRelatorioLinhas.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">Nenhuma venda encontrada para este período.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">Nenhuma venda encontrada para este filtro.</td></tr>`;
             return;
         }
 
