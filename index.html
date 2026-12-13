@@ -144,6 +144,7 @@
         }
 
         .card h2 { font-size: 1.1rem; margin: 0 0 16px 0; color: var(--text); }
+        .card h3 { font-size: 0.98rem; margin: 22px 0 10px 0; color: var(--text); }
 
         .form-grid {
             display: grid;
@@ -329,7 +330,7 @@
         .cart-controls { display: flex; align-items: center; gap: 8px; }
         .cart-price-input { width: 95px; padding: 5px 8px; font-size: 0.88rem; text-align: right; }
 
-        .table-wrapper { overflow-x: auto; }
+        .table-wrapper { overflow-x: auto; margin-bottom: 12px; }
         table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
         th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
         th { background: var(--bg); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
@@ -350,6 +351,39 @@
 
         .kpi-card span { font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px; }
         .kpi-card strong { font-size: 1.2rem; color: var(--text); }
+
+        .channel-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .channel-summary-card {
+            border-radius: 10px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .channel-summary-card.shopee { border-left: 4px solid #ee4d2d; background: #fffaf9; }
+        .channel-summary-card.ml { border-left: 4px solid #eab308; background: #fefdf5; }
+        .channel-summary-card.direto { border-left: 4px solid var(--primary); background: #f8fbff; }
+
+        .channel-summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .channel-summary-stats {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .channel-summary-stats strong { color: var(--text); }
 
         #toast {
             position: fixed;
@@ -565,7 +599,7 @@
     <div id="tab-relatorio" class="tab-content">
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-                <h2 style="margin: 0;">Relatório Consolidado por Produto</h2>
+                <h2 style="margin: 0;">Relatório Consolidado por Canal e Produto</h2>
                 <button class="btn btn-sm btn-outline" onclick="exportarRelatorioCSV()">Exportar CSV</button>
             </div>
 
@@ -606,6 +640,29 @@
                 </div>
             </div>
 
+            <h3>Resumo por Canal (Shopee vs Mercado Livre vs Direto)</h3>
+            <div class="channel-summary-grid" id="resumo-canais-grid"></div>
+
+            <h3>Detalhamento por Canal e Produto</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Canal</th>
+                            <th>Produto</th>
+                            <th>Vendas (Qtd)</th>
+                            <th>Faturado</th>
+                            <th>Taxas</th>
+                            <th>Custo Prod.</th>
+                            <th>Lucro</th>
+                            <th>Material</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-canal-produto-body"></tbody>
+                </table>
+            </div>
+
+            <h3>Consolidado Geral por Produto (Todos os Canais)</h3>
             <div class="table-wrapper">
                 <table>
                     <thead>
@@ -641,6 +698,7 @@
     let carrinhoAtual = [];
     let filtroAtual = 'TODOS';
     let ultimoRelatorioLinhas = [];
+    let ultimoRelatorioCanalLinhas = [];
 
     function showToast(msg) {
         const toast = document.getElementById('toast');
@@ -1191,22 +1249,34 @@
 
         let totFaturado = 0, totTaxas = 0, totProducao = 0, totLucro = 0, totGramas = 0;
         const mapaProdutos = {};
+        const mapaCanalProduto = {};
+        const resumoCanais = {
+            "Shopee": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 },
+            "Mercado Livre": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 },
+            "Direto": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 }
+        };
 
         vendasFiltradas.forEach(v => {
+            const canal = v.canal || "Direto";
+            if (!resumoCanais[canal]) {
+                resumoCanais[canal] = { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 };
+            }
+
             totFaturado += Number(v.total) || 0;
             totTaxas += Number(v.taxas) || 0;
             totProducao += Number(v.custoMaterial) || 0;
             totLucro += Number(v.lucro) || 0;
+
+            resumoCanais[canal].pedidos += 1;
+            resumoCanais[canal].faturado += Number(v.total) || 0;
+            resumoCanais[canal].taxas += Number(v.taxas) || 0;
+            resumoCanais[canal].lucro += Number(v.lucro) || 0;
 
             const itens = Array.isArray(v.itens) && v.itens.length > 0 ? v.itens : [];
             const somaVendaItens = itens.reduce((s, i) => s + (i.preco * i.qtd), 0) || 1;
 
             itens.forEach(item => {
                 const nome = item.nome;
-                if (!mapaProdutos[nome]) {
-                    mapaProdutos[nome] = { nome, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0, gramas: 0 };
-                }
-
                 const fatItem = item.preco * item.qtd;
                 const prodItem = (item.custoMaterial || 0) * item.qtd;
                 const proporcao = fatItem / somaVendaItens;
@@ -1214,6 +1284,12 @@
                 const lucroItem = fatItem - prodItem - taxaItem;
                 const gramasItem = (item.pesoGramas || 0) * item.qtd;
 
+                resumoCanais[canal].qtd += item.qtd;
+
+                // Agrupamento geral por produto
+                if (!mapaProdutos[nome]) {
+                    mapaProdutos[nome] = { nome, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0, gramas: 0 };
+                }
                 mapaProdutos[nome].qtd += item.qtd;
                 mapaProdutos[nome].faturado += fatItem;
                 mapaProdutos[nome].taxas += taxaItem;
@@ -1221,10 +1297,23 @@
                 mapaProdutos[nome].lucro += lucroItem;
                 mapaProdutos[nome].gramas += gramasItem;
 
+                // Agrupamento por Canal + Produto
+                const chaveCanalProd = `${canal}__${nome}`;
+                if (!mapaCanalProduto[chaveCanalProd]) {
+                    mapaCanalProduto[chaveCanalProd] = { canal, nome, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0, gramas: 0 };
+                }
+                mapaCanalProduto[chaveCanalProd].qtd += item.qtd;
+                mapaCanalProduto[chaveCanalProd].faturado += fatItem;
+                mapaCanalProduto[chaveCanalProd].taxas += taxaItem;
+                mapaCanalProduto[chaveCanalProd].producao += prodItem;
+                mapaCanalProduto[chaveCanalProd].lucro += lucroItem;
+                mapaCanalProduto[chaveCanalProd].gramas += gramasItem;
+
                 totGramas += gramasItem;
             });
         });
 
+        // KPIs gerais
         document.getElementById('kpi-faturado').textContent = `R$ ${totFaturado.toFixed(2)}`;
         document.getElementById('kpi-taxas').textContent = `R$ ${totTaxas.toFixed(2)}`;
         document.getElementById('kpi-producao').textContent = `R$ ${totProducao.toFixed(2)}`;
@@ -1233,6 +1322,64 @@
             ? `${totGramas}g (${(totGramas/1000).toFixed(2)}kg)` 
             : `${totGramas}g`;
 
+        // Cards por Canal (Shopee, ML, Direto)
+        const canaisGrid = document.getElementById('resumo-canais-grid');
+        canaisGrid.innerHTML = '';
+        const ordemCanais = [
+            { nome: "Shopee", css: "shopee", badge: "badge-shopee" },
+            { nome: "Mercado Livre", css: "ml", badge: "badge-ml" },
+            { nome: "Direto", css: "direto", badge: "badge-direto" }
+        ];
+
+        ordemCanais.forEach(c => {
+            const dados = resumoCanais[c.nome] || { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 };
+            canaisGrid.innerHTML += `
+                <div class="channel-summary-card ${c.css}">
+                    <div class="channel-summary-header">
+                        <span class="badge ${c.badge}">${c.nome}</span>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">${dados.pedidos} pedido(s) • ${dados.qtd} un.</span>
+                    </div>
+                    <div class="channel-summary-stats">
+                        Faturado: <strong>R$ ${dados.faturado.toFixed(2)}</strong><br>
+                        Taxas: <strong>R$ ${dados.taxas.toFixed(2)}</strong><br>
+                        Lucro Líquido: <strong style="color: ${dados.lucro >= 0 ? '#16a34a' : '#dc2626'};">R$ ${dados.lucro.toFixed(2)}</strong>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Tabela Detalhada por Canal + Produto
+        const tbodyCanal = document.getElementById('tabela-canal-produto-body');
+        tbodyCanal.innerHTML = '';
+        ultimoRelatorioCanalLinhas = Object.values(mapaCanalProduto).sort((a, b) => {
+            if (a.canal !== b.canal) return a.canal.localeCompare(b.canal);
+            return b.qtd - a.qtd;
+        });
+
+        if (ultimoRelatorioCanalLinhas.length === 0) {
+            tbodyCanal.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-muted);">Nenhuma venda encontrada para este período.</td></tr>`;
+        } else {
+            ultimoRelatorioCanalLinhas.forEach(r => {
+                let badgeClass = 'badge-direto';
+                if (r.canal === 'Shopee') badgeClass = 'badge-shopee';
+                if (r.canal === 'Mercado Livre') badgeClass = 'badge-ml';
+
+                tbodyCanal.innerHTML += `
+                    <tr>
+                        <td><span class="badge ${badgeClass}">${r.canal}</span></td>
+                        <td><strong>${r.nome}</strong></td>
+                        <td>${r.qtd} un.</td>
+                        <td>R$ ${r.faturado.toFixed(2)}</td>
+                        <td>R$ ${r.taxas.toFixed(2)}</td>
+                        <td>R$ ${r.producao.toFixed(2)}</td>
+                        <td style="color: ${r.lucro >= 0 ? '#16a34a' : '#dc2626'}; font-weight: 700;">R$ ${r.lucro.toFixed(2)}</td>
+                        <td>${r.gramas}g</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Tabela Consolidada Geral por Produto
         const tbody = document.getElementById('tabela-relatorio-body');
         tbody.innerHTML = '';
         ultimoRelatorioLinhas = Object.values(mapaProdutos).sort((a, b) => b.qtd - a.qtd);
@@ -1258,14 +1405,22 @@
     }
 
     function exportarRelatorioCSV() {
-        if (ultimoRelatorioLinhas.length === 0) {
+        if (ultimoRelatorioCanalLinhas.length === 0) {
             showToast("Não há dados no relatório para exportar.");
             return;
         }
-        let csv = "Produto;Qtd Vendida;Faturado;Taxas;Custo Producao;Lucro Liquido;Material Gasto (g)\n";
+        let csv = "DETALHAMENTO POR CANAL E PRODUTO\n";
+        csv += "Canal;Produto;Qtd Vendida;Faturado;Taxas;Custo Producao;Lucro Liquido;Material Gasto (g)\n";
+        ultimoRelatorioCanalLinhas.forEach(r => {
+            csv += `"${r.canal}";"${r.nome}";${r.qtd};${r.faturado.toFixed(2).replace('.',',')};${r.taxas.toFixed(2).replace('.',',')};${r.producao.toFixed(2).replace('.',',')};${r.lucro.toFixed(2).replace('.',',')};${r.gramas}\n`;
+        });
+
+        csv += "\nCONSOLIDADO GERAL POR PRODUTO\n";
+        csv += "Produto;Qtd Vendida;Faturado;Taxas;Custo Producao;Lucro Liquido;Material Gasto (g)\n";
         ultimoRelatorioLinhas.forEach(r => {
             csv += `"${r.nome}";${r.qtd};${r.faturado.toFixed(2).replace('.',',')};${r.taxas.toFixed(2).replace('.',',')};${r.producao.toFixed(2).replace('.',',')};${r.lucro.toFixed(2).replace('.',',')};${r.gramas}\n`;
         });
+
         const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
