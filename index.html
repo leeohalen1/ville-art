@@ -20,17 +20,21 @@
             --danger: #dc2626;
         }
 
-        * {
+        html, body {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
         }
 
         body {
-            background-color: var(--bg);
-            color: var(--text);
             padding: 16px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: inherit;
         }
 
         .container {
@@ -38,7 +42,6 @@
             margin: 0 auto;
         }
 
-        /* Tela de Login */
         .login-wrapper {
             min-height: 85vh;
             display: flex;
@@ -115,6 +118,7 @@
         h1 {
             font-size: 1.4rem;
             font-weight: 700;
+            margin: 0;
         }
 
         .status-pill {
@@ -145,7 +149,6 @@
             cursor: pointer;
             border-radius: 8px;
             white-space: nowrap;
-            transition: all 0.2s;
         }
 
         .tab-btn.active {
@@ -167,8 +170,1111 @@
 
         .card h2 {
             font-size: 1.1rem;
-            margin-bottom: 16px;
+            margin: 0 0 16px 0;
             color: var(--text);
         }
 
-        .form-grid
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            width: 100%;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .channel-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .channel-option {
+            flex: 1;
+            min-width: 110px;
+            cursor: pointer;
+        }
+
+        .channel-option input { display: none; }
+
+        .channel-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .channel-option input:checked + .channel-box.shopee {
+            border-color: #ee4d2d;
+            background: #fff5f2;
+            color: #ee4d2d;
+        }
+
+        .channel-option input:checked + .channel-box.ml {
+            border-color: #eab308;
+            background: #fefce8;
+            color: #a16207;
+        }
+
+        .channel-option input:checked + .channel-box.direto {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+        .btn-success { background-color: #16a34a; }
+        .btn-danger { background-color: var(--danger); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+        .finance-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .finance-item span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+        .finance-item strong { font-size: 1.05rem; }
+
+        .item-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .item-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .item-title { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+        .item-meta { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+
+        .badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pendente { background-color: var(--warning-bg); color: var(--warning-text); }
+        .badge-concluido { background-color: var(--success-bg); color: var(--success-text); }
+        .badge-shopee { background: #ffedd5; color: #c2410c; }
+        .badge-ml { background: #fef9c3; color: #854d0e; }
+        .badge-direto { background: #dbeafe; color: #1e40af; }
+
+        .sale-cart {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px dashed var(--border);
+        }
+
+        .cart-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .cart-row:last-child { border-bottom: none; }
+
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .kpi-card span { font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px; }
+        .kpi-card strong { font-size: 1.2rem; color: var(--text); }
+
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+            transform: translateY(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 340px;
+            font-size: 0.9rem;
+        }
+
+        #toast.show { transform: translateY(0); }
+
+        .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .filter-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .filter-btn.active { background: var(--text); color: white; border-color: var(--text); }
+    </style>
+</head>
+<body>
+
+<div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <span class="brand-logo">VILLE ART</span>
+            <h2 style="margin: 8px 0 4px 0;">Acesso ao Sistema</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Credenciais ocultas por segurança</p>
+        </div>
+
+        <form onsubmit="fazerLogin(event)">
+            <div class="form-group">
+                <label>Usuário</label>
+                <div class="input-secret-wrapper">
+                    <input type="password" id="login-user" required placeholder="••••••••" autocomplete="off">
+                    <button type="button" class="toggle-secret-btn" onclick="toggleVisibilidade('login-user')">👁</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <div class="input-secret-wrapper">
+                    <input type="password" id="login-pass" required placeholder="••••••••" autocomplete="off">
+                    <button type="button" class="toggle-secret-btn" onclick="toggleVisibilidade('login-pass')">👁</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>URL do Google Apps Script (/exec)</label>
+                <div class="input-secret-wrapper">
+                    <input type="password" id="login-url" required placeholder="••••••••••••••••••••••••" autocomplete="off">
+                    <button type="button" class="toggle-secret-btn" onclick="toggleVisibilidade('login-url')">👁</button>
+                </div>
+            </div>
+            <button type="submit" class="btn" id="btn-login" style="width: 100%; margin-top: 8px;">Entrar</button>
+        </form>
+    </div>
+</div>
+
+<div id="app-screen" class="container" style="display: none;">
+    <header>
+        <div class="brand">
+            <span class="brand-logo">VILLE ART</span>
+            <h1>Gestão de Vendas & 3D</h1>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="status-pill">● Conectado</span>
+            <button class="btn btn-sm btn-outline" onclick="carregarDados()">↻ Atualizar</button>
+            <button class="btn btn-sm btn-danger" onclick="fazerLogout()">Sair</button>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="vendas" onclick="switchTab('vendas')">Vendas / Pedidos</button>
+        <button class="tab-btn" data-tab="produtos" onclick="switchTab('produtos')">Produtos Base</button>
+        <button class="tab-btn" data-tab="relatorio" onclick="switchTab('relatorio')">Relatório Mensal</button>
+    </div>
+
+    <div id="tab-vendas" class="tab-content active">
+        <div class="card">
+            <h2>Registrar Nova Venda</h2>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label>Canal de Venda</label>
+                <div class="channel-group">
+                    <label class="channel-option">
+                        <input type="radio" name="venda-canal" value="Shopee" checked>
+                        <div class="channel-box shopee">✓ Shopee</div>
+                    </label>
+                    <label class="channel-option">
+                        <input type="radio" name="venda-canal" value="Mercado Livre">
+                        <div class="channel-box ml">✓ Mercado Livre</div>
+                    </label>
+                    <label class="channel-option">
+                        <input type="radio" name="venda-canal" value="Direto">
+                        <div class="channel-box direto">✓ Direto / Outro</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Cliente / Nº Pedido</label>
+                    <input type="text" id="venda-cliente" placeholder="Ex: #2409 - João Silva">
+                </div>
+                <div class="form-group">
+                    <label>Adicionar Produto</label>
+                    <div style="display: flex; gap: 8px;">
+                        <select id="venda-produto-select"></select>
+                        <input type="number" id="venda-qtd" value="1" min="1" style="width: 72px;">
+                        <button type="button" class="btn btn-sm" onclick="addToCart()">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sale-cart" id="sale-cart-container" style="display: none;">
+                <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">Itens do Pedido:</strong>
+                <div id="sale-cart-items"></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Taxas Marketplace / Embalagem (R$)</label>
+                    <input type="number" id="venda-taxas" value="0" step="0.01" min="0" oninput="atualizarResumoVenda()">
+                </div>
+                <div class="form-group">
+                    <label>Observações (opcional)</label>
+                    <input type="text" id="venda-obs" placeholder="Ex: Pintura especial, enviar sexta">
+                </div>
+            </div>
+
+            <div class="finance-box">
+                <div class="finance-item">
+                    <span>Faturamento Venda</span>
+                    <strong id="resumo-total">R$ 0,00</strong>
+                </div>
+                <div class="finance-item">
+                    <span>Custo Filamento</span>
+                    <strong id="resumo-material">R$ 0,00</strong>
+                </div>
+                <div class="finance-item">
+                    <span>Custo Total (+ Taxas)</span>
+                    <strong id="resumo-custo-total">R$ 0,00</strong>
+                </div>
+                <div class="finance-item">
+                    <span>Lucro Líquido</span>
+                    <strong id="resumo-lucro" style="color: #16a34a;">R$ 0,00</strong>
+                </div>
+            </div>
+
+            <button class="btn" id="btn-salvar-venda" onclick="registrarVenda()">Salvar Venda & Notificar</button>
+        </div>
+
+        <div class="card">
+            <h2>Pedidos Registrados</h2>
+            <div class="filters">
+                <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos</button>
+                <button class="filter-btn" onclick="filtrarVendas('PENDENTE', this)">Pendentes</button>
+                <button class="filter-btn" onclick="filtrarVendas('CONCLUIDO', this)">Concluídos</button>
+            </div>
+            <div class="item-list" id="lista-vendas"></div>
+        </div>
+    </div>
+
+    <div id="tab-produtos" class="tab-content">
+        <div class="card">
+            <h2>Cadastrar Novo Produto Base</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="prod-nome" placeholder="Ex: Boneco Articulado X">
+                </div>
+                <div class="form-group">
+                    <label>Preço de Venda (R$)</label>
+                    <input type="number" id="prod-preco" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Peso do Produto (gramas)</label>
+                    <input type="number" id="prod-peso" step="1" placeholder="Ex: 112" oninput="calcularPreviewMaterial()">
+                </div>
+                <div class="form-group">
+                    <label>Custo Filamento 1kg (R$)</label>
+                    <input type="number" id="prod-custo-kg" step="0.01" value="60.00" oninput="calcularPreviewMaterial()">
+                </div>
+                <div class="form-group">
+                    <label>Foto (Opcional)</label>
+                    <input type="file" id="prod-foto" accept="image/*">
+                </div>
+            </div>
+            <div style="margin-bottom: 14px; font-size: 0.9rem; color: var(--text-muted);">
+                Custo estimado de material por unidade: <strong id="preview-custo-mat" style="color: var(--text);">R$ 0,00</strong>
+            </div>
+            <button class="btn" id="btn-salvar-prod" onclick="cadastrarProduto()">Salvar Produto Base</button>
+        </div>
+
+        <div class="card">
+            <h2>Catálogo Base Ville Art</h2>
+            <div class="item-list" id="lista-produtos"></div>
+        </div>
+    </div>
+
+    <div id="tab-relatorio" class="tab-content">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+                <h2 style="margin: 0;">Relatório Consolidado por Produto</h2>
+                <button class="btn btn-sm btn-outline" onclick="exportarRelatorioCSV()">Exportar CSV</button>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Mês / Ano</label>
+                    <select id="rel-mes" onchange="gerarRelatorio()"></select>
+                </div>
+                <div class="form-group">
+                    <label>Considerar Status</label>
+                    <select id="rel-status" onchange="gerarRelatorio()">
+                        <option value="TODOS">Todos os Pedidos (Pendentes + Concluídos)</option>
+                        <option value="CONCLUIDO">Apenas Concluídos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span>Total Faturado</span>
+                    <strong id="kpi-faturado">R$ 0,00</strong>
+                </div>
+                <div class="kpi-card">
+                    <span>Total Taxas</span>
+                    <strong id="kpi-taxas">R$ 0,00</strong>
+                </div>
+                <div class="kpi-card">
+                    <span>Custo Produção</span>
+                    <strong id="kpi-producao">R$ 0,00</strong>
+                </div>
+                <div class="kpi-card">
+                    <span>Lucro Líquido</span>
+                    <strong id="kpi-lucro" style="color: #16a34a;">R$ 0,00</strong>
+                </div>
+                <div class="kpi-card">
+                    <span>Filamento Gasto</span>
+                    <strong id="kpi-gramas">0g</strong>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Vendas (Qtd)</th>
+                            <th>Faturado</th>
+                            <th>Taxas</th>
+                            <th>Custo Prod.</th>
+                            <th>Lucro</th>
+                            <th>Material Gasto</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-relatorio-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+    let authData = null;
+    try {
+        authData = JSON.parse(localStorage.getItem("villeart_auth") || "null");
+    } catch (e) {
+        localStorage.removeItem("villeart_auth");
+    }
+
+    let produtos = [];
+    let vendas = [];
+    let carrinhoAtual = [];
+    let filtroAtual = 'TODOS';
+    let ultimoRelatorioLinhas = [];
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function toggleVisibilidade(inputId) {
+        const input = document.getElementById(inputId);
+        input.type = input.type === "password" ? "text" : "password";
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedUrl = localStorage.getItem("villeart_script_url") || "";
+        if (savedUrl) {
+            document.getElementById('login-url').value = savedUrl;
+        }
+
+        if (authData && authData.url && authData.user && authData.pass) {
+            mostrarSistema();
+            carregarDados();
+        }
+    });
+
+    async function fazerLogin(e) {
+        e.preventDefault();
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+        const url = document.getElementById('login-url').value.trim();
+
+        if (!url.startsWith("https://script.google.com/")) {
+            showToast("URL inválida. Deve começar com https://script.google.com/");
+            return;
+        }
+
+        const btn = document.getElementById('btn-login');
+        btn.disabled = true;
+        btn.textContent = "Verificando...";
+
+        try {
+            const fullUrl = `${url}?user=${encodeURIComponent(user)}&pass=${encodeURIComponent(pass)}`;
+            const resp = await fetch(fullUrl);
+            const data = await resp.json();
+
+            if (data.erro) {
+                showToast(data.erro);
+                btn.disabled = false;
+                btn.textContent = "Entrar";
+                return;
+            }
+
+            authData = { user, pass, url };
+            localStorage.setItem("villeart_auth", JSON.stringify(authData));
+            localStorage.setItem("villeart_script_url", url);
+
+            document.getElementById('login-user').type = "password";
+            document.getElementById('login-pass').type = "password";
+            document.getElementById('login-url').type = "password";
+
+            produtos = data.produtos || [];
+            vendas = data.vendas || [];
+
+            mostrarSistema();
+            renderProdutos();
+            renderVendas();
+            popularFiltroMeses();
+            gerarRelatorio();
+            showToast("Bem-vindo à Ville Art!");
+        } catch (err) {
+            console.error(err);
+            showToast("Erro ao conectar. Verifique a URL e se implantou a nova versão.");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Entrar";
+        }
+    }
+
+    function fazerLogout() {
+        localStorage.removeItem("villeart_auth");
+        authData = null;
+        document.getElementById('login-user').value = "";
+        document.getElementById('login-pass').value = "";
+        document.getElementById('login-user').type = "password";
+        document.getElementById('login-pass').type = "password";
+        document.getElementById('login-url').type = "password";
+        document.getElementById('app-screen').style.display = "none";
+        document.getElementById('login-screen').style.display = "flex";
+    }
+
+    function mostrarSistema() {
+        document.getElementById('login-screen').style.display = "none";
+        document.getElementById('app-screen').style.display = "block";
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+
+        if (tab === 'relatorio') {
+            popularFiltroMeses();
+            gerarRelatorio();
+        }
+    }
+
+    async function carregarDados() {
+        if (!authData) return;
+        try {
+            showToast("Sincronizando...");
+            const fullUrl = `${authData.url}?user=${encodeURIComponent(authData.user)}&pass=${encodeURIComponent(authData.pass)}`;
+            const resp = await fetch(fullUrl);
+            const data = await resp.json();
+            if (data.erro) {
+                showToast(data.erro);
+                fazerLogout();
+                return;
+            }
+            produtos = data.produtos || [];
+            vendas = data.vendas || [];
+            renderProdutos();
+            renderVendas();
+            popularFiltroMeses();
+            gerarRelatorio();
+            showToast("Dados atualizados!");
+        } catch (err) {
+            showToast("Erro ao sincronizar com a planilha.");
+        }
+    }
+
+    function calcularPreviewMaterial() {
+        const peso = parseFloat(document.getElementById('prod-peso').value) || 0;
+        const custoKg = parseFloat(document.getElementById('prod-custo-kg').value) || 0;
+        const custoMat = (peso / 1000) * custoKg;
+        document.getElementById('preview-custo-mat').textContent = `R$ ${custoMat.toFixed(2)}`;
+        return custoMat;
+    }
+
+    function renderProdutos() {
+        const lista = document.getElementById('lista-produtos');
+        const select = document.getElementById('venda-produto-select');
+        lista.innerHTML = '';
+        select.innerHTML = '';
+
+        if (produtos.length === 0) {
+            lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhum produto cadastrado ainda.</p>`;
+            return;
+        }
+
+        produtos.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.nome} — R$ ${Number(p.preco).toFixed(2)} (${p.pesoGramas}g)`;
+            select.appendChild(opt);
+
+            const imgHtml = p.foto 
+                ? `<img src="${p.foto}" class="item-thumb" alt="${p.nome}">`
+                : `<div class="item-thumb">3D</div>`;
+
+            lista.innerHTML += `
+                <div class="list-item">
+                    <div class="item-info">
+                        ${imgHtml}
+                        <div>
+                            <div class="item-title">${p.nome}</div>
+                            <div class="item-meta">
+                                Venda: <strong>R$ ${Number(p.preco).toFixed(2)}</strong> • 
+                                Peso: <strong>${p.pesoGramas}g</strong> • 
+                                Custo Filamento: <strong>R$ ${Number(p.custoMaterial).toFixed(2)}</strong> (base R$ ${Number(p.custoKg).toFixed(2)}/kg)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    async function cadastrarProduto() {
+        const nome = document.getElementById('prod-nome').value.trim();
+        const preco = parseFloat(document.getElementById('prod-preco').value);
+        const pesoGramas = parseFloat(document.getElementById('prod-peso').value) || 0;
+        const custoKg = parseFloat(document.getElementById('prod-custo-kg').value) || 60;
+        const custoMaterial = Number(((pesoGramas / 1000) * custoKg).toFixed(2));
+        const fotoInput = document.getElementById('prod-foto');
+
+        if (!nome || isNaN(preco)) {
+            showToast("Preencha o nome e o preço de venda.");
+            return;
+        }
+
+        const btn = document.getElementById('btn-salvar-prod');
+        btn.disabled = true;
+
+        const enviar = async (fotoBase64) => {
+            const novoProd = {
+                user: authData.user,
+                pass: authData.pass,
+                acao: "NOVO_PRODUTO",
+                id: Date.now(),
+                nome,
+                preco,
+                pesoGramas,
+                custoKg,
+                custoMaterial,
+                foto: fotoBase64
+            };
+
+            try {
+                const resp = await fetch(authData.url, {
+                    method: "POST",
+                    body: JSON.stringify(novoProd)
+                });
+                const res = await resp.json();
+                if (res.erro) {
+                    showToast(res.erro);
+                    btn.disabled = false;
+                    return;
+                }
+            } catch (e) {
+                showToast("Erro ao salvar na planilha.");
+                btn.disabled = false;
+                return;
+            }
+
+            produtos.push(novoProd);
+            renderProdutos();
+
+            document.getElementById('prod-nome').value = '';
+            document.getElementById('prod-preco').value = '';
+            document.getElementById('prod-peso').value = '';
+            fotoInput.value = '';
+            calcularPreviewMaterial();
+            btn.disabled = false;
+            showToast(`Produto "${nome}" salvo!`);
+        };
+
+        if (fotoInput.files && fotoInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 120;
+                    const scale = max / Math.max(img.width, img.height);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    enviar(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(fotoInput.files[0]);
+        } else {
+            enviar("");
+        }
+    }
+
+    function addToCart() {
+        const prodId = String(document.getElementById('venda-produto-select').value);
+        const qtd = parseInt(document.getElementById('venda-qtd').value) || 1;
+        const produto = produtos.find(p => String(p.id) === prodId);
+
+        if (!produto || qtd < 1) return;
+
+        const existente = carrinhoAtual.find(item => String(item.id) === prodId);
+        if (existente) {
+            existente.qtd += qtd;
+        } else {
+            carrinhoAtual.push({
+                id: produto.id,
+                nome: produto.nome,
+                preco: Number(produto.preco),
+                pesoGramas: Number(produto.pesoGramas) || 0,
+                custoMaterial: Number(produto.custoMaterial) || 0,
+                qtd
+            });
+        }
+        renderCart();
+    }
+
+    function removeFromCart(idx) {
+        carrinhoAtual.splice(idx, 1);
+        renderCart();
+    }
+
+    function renderCart() {
+        const container = document.getElementById('sale-cart-container');
+        const itemsDiv = document.getElementById('sale-cart-items');
+
+        if (carrinhoAtual.length === 0) {
+            container.style.display = 'none';
+            atualizarResumoVenda();
+            return;
+        }
+
+        container.style.display = 'block';
+        itemsDiv.innerHTML = '';
+
+        carrinhoAtual.forEach((item, idx) => {
+            const sub = item.preco * item.qtd;
+            const pesoTotal = item.pesoGramas * item.qtd;
+            itemsDiv.innerHTML += `
+                <div class="cart-row">
+                    <span><strong>${item.qtd}x</strong> ${item.nome} <small style="color:var(--text-muted)">(${pesoTotal}g)</small></span>
+                    <div>
+                        <span>R$ ${sub.toFixed(2)}</span>
+                        <button type="button" onclick="removeFromCart(${idx})" style="margin-left:8px; color:red; border:none; background:none; cursor:pointer; font-weight:bold;">✕</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        atualizarResumoVenda();
+    }
+
+    function atualizarResumoVenda() {
+        const totalVenda = carrinhoAtual.reduce((acc, i) => acc + (i.preco * i.qtd), 0);
+        const custoMaterial = carrinhoAtual.reduce((acc, i) => acc + (i.custoMaterial * i.qtd), 0);
+        const taxas = parseFloat(document.getElementById('venda-taxas').value) || 0;
+        const custoTotal = custoMaterial + taxas;
+        const lucro = totalVenda - custoTotal;
+
+        document.getElementById('resumo-total').textContent = `R$ ${totalVenda.toFixed(2)}`;
+        document.getElementById('resumo-material').textContent = `R$ ${custoMaterial.toFixed(2)}`;
+        document.getElementById('resumo-custo-total').textContent = `R$ ${custoTotal.toFixed(2)}`;
+        
+        const lucroEl = document.getElementById('resumo-lucro');
+        lucroEl.textContent = `R$ ${lucro.toFixed(2)}`;
+        lucroEl.style.color = lucro >= 0 ? '#16a34a' : '#dc2626';
+
+        return { totalVenda, custoMaterial, taxas, custoTotal, lucro };
+    }
+
+    async function registrarVenda() {
+        const cliente = document.getElementById('venda-cliente').value.trim();
+        const obs = document.getElementById('venda-obs').value.trim();
+        const canal = document.querySelector('input[name="venda-canal"]:checked').value;
+
+        if (!cliente || carrinhoAtual.length === 0) {
+            showToast("Informe o cliente/pedido e adicione pelo menos 1 item.");
+            return;
+        }
+
+        const btn = document.getElementById('btn-salvar-venda');
+        btn.disabled = true;
+
+        const fin = atualizarResumoVenda();
+        const agora = new Date();
+        const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const itensTexto = carrinhoAtual.map(i => `${i.qtd}x ${i.nome}`).join(', ');
+
+        const payload = {
+            user: authData.user,
+            pass: authData.pass,
+            acao: "NOVA_VENDA",
+            id: Date.now(),
+            data: dataFormatada,
+            canal,
+            cliente,
+            itensTexto,
+            total: Number(fin.totalVenda.toFixed(2)),
+            custoMaterial: Number(fin.custoMaterial.toFixed(2)),
+            taxas: Number(fin.taxas.toFixed(2)),
+            custoTotal: Number(fin.custoTotal.toFixed(2)),
+            lucro: Number(fin.lucro.toFixed(2)),
+            obs,
+            status: "PENDENTE",
+            itens: [...carrinhoAtual]
+        };
+
+        try {
+            const resp = await fetch(authData.url, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+            const res = await resp.json();
+            if (res.erro) {
+                showToast(res.erro);
+                btn.disabled = false;
+                return;
+            }
+        } catch (err) {
+            showToast("Erro ao enviar venda para a planilha.");
+            btn.disabled = false;
+            return;
+        }
+
+        vendas.unshift(payload);
+        document.getElementById('venda-cliente').value = '';
+        document.getElementById('venda-obs').value = '';
+        document.getElementById('venda-taxas').value = '0';
+        carrinhoAtual = [];
+        renderCart();
+        renderVendas();
+        btn.disabled = false;
+        showToast("Venda registrada e e-mail enviado!");
+    }
+
+    async function concluirVenda(id) {
+        const venda = vendas.find(v => String(v.id) === String(id));
+        if (!venda) return;
+
+        venda.status = 'CONCLUIDO';
+        renderVendas();
+        showToast(`Pedido "${venda.cliente}" concluído!`);
+
+        try {
+            await fetch(authData.url, {
+                method: "POST",
+                body: JSON.stringify({
+                    user: authData.user,
+                    pass: authData.pass,
+                    acao: "CONCLUIR_VENDA",
+                    id
+                })
+            });
+        } catch (e) {
+            showToast("Aviso: falha ao sincronizar baixa com a planilha.");
+        }
+    }
+
+    function filtrarVendas(filtro, btn) {
+        filtroAtual = filtro;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderVendas();
+    }
+
+    function renderVendas() {
+        const lista = document.getElementById('lista-vendas');
+        lista.innerHTML = '';
+
+        const filtradas = vendas.filter(v => filtroAtual === 'TODOS' || v.status === filtroAtual);
+
+        if (filtradas.length === 0) {
+            lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma venda neste filtro.</p>`;
+            return;
+        }
+
+        filtradas.forEach(v => {
+            const isPendente = v.status === 'PENDENTE';
+            const badgeStatus = isPendente
+                ? `<span class="badge badge-pendente">Pendente</span>`
+                : `<span class="badge badge-concluido">Concluído</span>`;
+
+            let canalClass = 'badge-direto';
+            if (v.canal === 'Shopee') canalClass = 'badge-shopee';
+            if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
+
+            const acaoHtml = isPendente
+                ? `<button class="btn btn-sm btn-success" onclick="concluirVenda('${v.id}')">Concluir</button>`
+                : ``;
+
+            lista.innerHTML += `
+                <div class="list-item">
+                    <div style="flex: 1; min-width: 240px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+                            <span class="badge ${canalClass}">${v.canal || 'Direto'}</span>
+                            <span class="item-title" style="margin:0;">${v.cliente}</span>
+                            ${badgeStatus}
+                        </div>
+                        <div class="item-meta"><strong>Itens:</strong> ${v.itensTexto}</div>
+                        <div class="item-meta">
+                            Venda: <strong>R$ ${Number(v.total).toFixed(2)}</strong> | 
+                            Mat: R$ ${Number(v.custoMaterial).toFixed(2)} | 
+                            Taxas: R$ ${Number(v.taxas).toFixed(2)} | 
+                            <strong style="color: #16a34a;">Lucro: R$ ${Number(v.lucro).toFixed(2)}</strong>
+                        </div>
+                        <div class="item-meta" style="font-size: 0.78rem;">Data: ${v.data}</div>
+                        ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
+                    </div>
+                    <div>${acaoHtml}</div>
+                </div>
+            `;
+        });
+    }
+
+    function extrairMesAno(dataStr) {
+        const partes = String(dataStr).split(' ')[0].split('/');
+        if (partes.length === 3) {
+            return `${partes[1].padStart(2, '0')}/${partes[2]}`;
+        }
+        return "Sem Data";
+    }
+
+    function popularFiltroMeses() {
+        const select = document.getElementById('rel-mes');
+        const atual = select.value;
+        const mesesSet = new Set();
+
+        const hoje = new Date();
+        const mesCorrente = `${String(hoje.getMonth() + 1).padStart(2, '0')}/${hoje.getFullYear()}`;
+        mesesSet.add(mesCorrente);
+
+        vendas.forEach(v => mesesSet.add(extrairMesAno(v.data)));
+
+        select.innerHTML = `<option value="TODOS">Todos os Períodos</option>`;
+        Array.from(mesesSet).sort().reverse().forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            select.appendChild(opt);
+        });
+
+        select.value = atual && Array.from(select.options).some(o => o.value === atual) ? atual : mesCorrente;
+    }
+
+    function gerarRelatorio() {
+        const mesFiltro = document.getElementById('rel-mes').value;
+        const statusFiltro = document.getElementById('rel-status').value;
+
+        const vendasFiltradas = vendas.filter(v => {
+            const matchMes = mesFiltro === 'TODOS' || extrairMesAno(v.data) === mesFiltro;
+            const matchStatus = statusFiltro === 'TODOS' || v.status === statusFiltro;
+            return matchMes && matchStatus;
+        });
+
+        let totFaturado = 0, totTaxas = 0, totProducao = 0, totLucro = 0, totGramas = 0;
+        const mapaProdutos = {};
+
+        vendasFiltradas.forEach(v => {
+            totFaturado += Number(v.total) || 0;
+            totTaxas += Number(v.taxas) || 0;
+            totProducao += Number(v.custoMaterial) || 0;
+            totLucro += Number(v.lucro) || 0;
+
+            const itens = Array.isArray(v.itens) && v.itens.length > 0 ? v.itens : [];
+            const somaVendaItens = itens.reduce((s, i) => s + (i.preco * i.qtd), 0) || 1;
+
+            itens.forEach(item => {
+                const nome = item.nome;
+                if (!mapaProdutos[nome]) {
+                    mapaProdutos[nome] = { nome, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0, gramas: 0 };
+                }
+
+                const fatItem = item.preco * item.qtd;
+                const prodItem = (item.custoMaterial || 0) * item.qtd;
+                const proporcao = fatItem / somaVendaItens;
+                const taxaItem = (Number(v.taxas) || 0) * proporcao;
+                const lucroItem = fatItem - prodItem - taxaItem;
+                const gramasItem = (item.pesoGramas || 0) * item.qtd;
+
+                mapaProdutos[nome].qtd += item.qtd;
+                mapaProdutos[nome].faturado += fatItem;
+                mapaProdutos[nome].taxas += taxaItem;
+                mapaProdutos[nome].producao += prodItem;
+                mapaProdutos[nome].lucro += lucroItem;
+                mapaProdutos[nome].gramas += gramasItem;
+
+                totGramas += gramasItem;
+            });
+        });
+
+        document.getElementById('kpi-faturado').textContent = `R$ ${totFaturado.toFixed(2)}`;
+        document.getElementById('kpi-taxas').textContent = `R$ ${totTaxas.toFixed(2)}`;
+        document.getElementById('kpi-producao').textContent = `R$ ${totProducao.toFixed(2)}`;
+        document.getElementById('kpi-lucro').textContent = `R$ ${totLucro.toFixed(2)}`;
+        document.getElementById('kpi-gramas').textContent = totGramas >= 1000 
+            ? `${totGramas}g (${(totGramas/1000).toFixed(2)}kg)` 
+            : `${totGramas}g`;
+
+        const tbody = document.getElementById('tabela-relatorio-body');
+        tbody.innerHTML = '';
+        ultimoRelatorioLinhas = Object.values(mapaProdutos).sort((a, b) => b.qtd - a.qtd);
+
+        if (ultimoRelatorioLinhas.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">Nenhuma venda encontrada para este período.</td></tr>`;
+            return;
+        }
+
+        ultimoRelatorioLinhas.forEach(r => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${r.nome}</strong></td>
+                    <td>${r.qtd} un.</td>
+                    <td>R$ ${r.faturado.toFixed(2)}</td>
+                    <td>R$ ${r.taxas.toFixed(2)}</td>
+                    <td>R$ ${r.producao.toFixed(2)}</td>
+                    <td style="color: ${r.lucro >= 0 ? '#16a34a' : '#dc2626'}; font-weight: 700;">R$ ${r.lucro.toFixed(2)}</td>
+                    <td>${r.gramas}g</td>
+                </tr>
+            `;
+        });
+    }
+
+    function exportarRelatorioCSV() {
+        if (ultimoRelatorioLinhas.length === 0) {
+            showToast("Não há dados no relatório para exportar.");
+            return;
+        }
+        let csv = "Produto;Qtd Vendida;Faturado;Taxas;Custo Producao;Lucro Liquido;Material Gasto (g)\n";
+        ultimoRelatorioLinhas.forEach(r => {
+            csv += `"${r.nome}";${r.qtd};${r.faturado.toFixed(2).replace('.',',')};${r.taxas.toFixed(2).replace('.',',')};${r.producao.toFixed(2).replace('.',',')};${r.lucro.toFixed(2).replace('.',',')};${r.gramas}\n`;
+        });
+        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `relatorio_ville_art_${document.getElementById('rel-mes').value.replace('/','-')}.csv`;
+        link.click();
+    }
+</script>
+
+</body>
+</html>
