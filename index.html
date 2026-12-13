@@ -38,6 +38,34 @@
             margin: 0 auto;
         }
 
+        /* Tela de Login */
+        .login-wrapper {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .login-header .brand-logo {
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
         header {
             display: flex;
             justify-content: space-between;
@@ -72,18 +100,11 @@
             font-size: 0.8rem;
             padding: 5px 10px;
             border-radius: 999px;
-            background: #e2e8f0;
-            color: #334155;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .status-pill.online {
             background: var(--success-bg);
             color: var(--success-text);
+            font-weight: 600;
         }
 
-        /* Navegação por Abas */
         .tabs {
             display: flex;
             gap: 8px;
@@ -111,15 +132,9 @@
             color: white;
         }
 
-        .tab-content {
-            display: none;
-        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Cards e Formulários */
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -146,6 +161,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            margin-bottom: 12px;
         }
 
         label {
@@ -168,7 +184,6 @@
             border-color: var(--primary);
         }
 
-        /* Check Visual de Canal */
         .channel-group {
             display: flex;
             gap: 10px;
@@ -181,9 +196,7 @@
             cursor: pointer;
         }
 
-        .channel-option input {
-            display: none;
-        }
+        .channel-option input { display: none; }
 
         .channel-box {
             display: flex;
@@ -238,10 +251,10 @@
         .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
         .btn-success { background-color: #16a34a; }
         .btn-success:hover { background-color: #15803d; }
+        .btn-danger { background-color: var(--danger); }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
         .btn-outline:hover { background: var(--bg); }
 
-        /* Resumo Financeiro da Venda */
         .finance-box {
             background: var(--bg);
             border: 1px solid var(--border);
@@ -253,22 +266,10 @@
             gap: 12px;
         }
 
-        .finance-item span {
-            display: block;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
+        .finance-item span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+        .finance-item strong { font-size: 1.05rem; }
 
-        .finance-item strong {
-            font-size: 1.05rem;
-        }
-
-        /* Listas e Itens */
-        .item-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .item-list { display: flex; flex-direction: column; gap: 12px; }
 
         .list-item {
             display: flex;
@@ -303,22 +304,11 @@
             font-size: 0.72rem;
             color: var(--text-muted);
             flex-shrink: 0;
-            text-align: center;
         }
 
-        .item-title {
-            font-weight: 600;
-            font-size: 1rem;
-            margin-bottom: 4px;
-        }
+        .item-title { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+        .item-meta { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
 
-        .item-meta {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            line-height: 1.4;
-        }
-
-        /* Badges */
         .badge {
             padding: 3px 9px;
             border-radius: 999px;
@@ -333,7 +323,6 @@
         .badge-ml { background: #fef9c3; color: #854d0e; }
         .badge-direto { background: #dbeafe; color: #1e40af; }
 
-        /* Carrinho */
         .sale-cart {
             background: var(--bg);
             padding: 12px;
@@ -353,29 +342,10 @@
 
         .cart-row:last-child { border-bottom: none; }
 
-        /* Tabela Relatório */
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.88rem;
-            text-align: left;
-        }
-
-        th, td {
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            background: var(--bg);
-            font-weight: 700;
-            color: var(--text-muted);
-            white-space: nowrap;
-        }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
 
         .kpi-grid {
             display: grid;
@@ -391,19 +361,9 @@
             padding: 14px;
         }
 
-        .kpi-card span {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            display: block;
-            margin-bottom: 4px;
-        }
+        .kpi-card span { font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px; }
+        .kpi-card strong { font-size: 1.2rem; color: var(--text); }
 
-        .kpi-card strong {
-            font-size: 1.2rem;
-            color: var(--text);
-        }
-
-        /* Toast */
         #toast {
             position: fixed;
             bottom: 20px;
@@ -422,13 +382,7 @@
 
         #toast.show { transform: translateY(0); }
 
-        .filters {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-            flex-wrap: wrap;
-        }
-
+        .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
         .filter-btn {
             background: var(--bg);
             border: 1px solid var(--border);
@@ -437,25 +391,49 @@
             font-size: 0.85rem;
             cursor: pointer;
         }
-
-        .filter-btn.active {
-            background: var(--text);
-            color: white;
-            border-color: var(--text);
-        }
+        .filter-btn.active { background: var(--text); color: white; border-color: var(--text); }
     </style>
 </head>
 <body>
 
-<div class="container">
+<!-- TELA DE LOGIN -->
+<div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <span class="brand-logo">VILLE ART</span>
+            <h2>Acesso ao Sistema</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Entre com suas credenciais para acessar</p>
+        </div>
+
+        <form onsubmit="fazerLogin(event)">
+            <div class="form-group">
+                <label>Usuário</label>
+                <input type="text" id="login-user" required placeholder="Seu usuário">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="login-pass" required placeholder="Sua senha">
+            </div>
+            <div class="form-group" id="login-url-group">
+                <label>URL do Google Apps Script (/exec)</label>
+                <input type="url" id="login-url" required placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <button type="submit" class="btn" id="btn-login" style="width: 100%; margin-top: 8px;">Entrar</button>
+        </form>
+    </div>
+</div>
+
+<!-- PAINEL PRINCIPAL (OCULTO ATÉ LOGAR) -->
+<div id="app-screen" class="container" style="display: none;">
     <header>
         <div class="brand">
             <span class="brand-logo">VILLE ART</span>
             <h1>Gestão de Vendas & 3D</h1>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-            <span class="status-pill" id="sync-status" onclick="switchTab('config')">● Configurar Link</span>
+            <span class="status-pill">● Conectado</span>
             <button class="btn btn-sm btn-outline" onclick="carregarDados()">↻ Atualizar</button>
+            <button class="btn btn-sm btn-danger" onclick="fazerLogout()">Sair</button>
         </div>
     </header>
 
@@ -463,7 +441,6 @@
         <button class="tab-btn active" data-tab="vendas" onclick="switchTab('vendas')">Vendas / Pedidos</button>
         <button class="tab-btn" data-tab="produtos" onclick="switchTab('produtos')">Produtos Base</button>
         <button class="tab-btn" data-tab="relatorio" onclick="switchTab('relatorio')">Relatório Mensal</button>
-        <button class="tab-btn" data-tab="config" onclick="switchTab('config')">Conexão Google</button>
     </div>
 
     <!-- ABA 1: VENDAS -->
@@ -654,34 +631,12 @@
             </div>
         </div>
     </div>
-
-    <!-- ABA 4: CONFIGURAÇÃO GOOGLE -->
-    <div id="tab-config" class="tab-content">
-        <div class="card">
-            <h2>Conexão com Google Planilhas (Apps Script)</h2>
-            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
-                Cole abaixo a URL do App da Web gerada no Google Apps Script. Ela ficará salva neste navegador e conectará o sistema diretamente à sua planilha.
-            </p>
-            <div class="form-group" style="margin-bottom: 14px;">
-                <label>URL do Web App (termina em /exec)</label>
-                <input type="url" id="config-url" placeholder="https://script.google.com/macros/s/..../exec">
-            </div>
-            <button class="btn" onclick="salvarUrlConfig()">Salvar URL e Sincronizar</button>
-        </div>
-    </div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-    // =========================================================================
-    // SE QUISER FIXAR O LINK DIRETO NO ARQUIVO PARA NÃO PRECISAR COLAR EM CADA
-    // CELULAR/PC NOVO, SUBSTITUA AS ASPAS ABAIXO PELA SUA URL DO APPS SCRIPT:
-    // =========================================================================
-    const URL_FIXA_NO_CODIGO = ""; 
-
-    let APPS_SCRIPT_URL = URL_FIXA_NO_CODIGO || localStorage.getItem("villeart_script_url") || "";
-
+    let authData = JSON.parse(localStorage.getItem("villeart_auth") || "null");
     let produtos = [];
     let vendas = [];
     let carrinhoAtual = [];
@@ -693,6 +648,81 @@
         toast.textContent = msg;
         toast.classList.add('show');
         setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    // Verifica se já existe sessão salva ao abrir
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedUrl = localStorage.getItem("villeart_script_url") || "";
+        if (savedUrl) {
+            document.getElementById('login-url').value = savedUrl;
+        }
+
+        if (authData && authData.url && authData.user && authData.pass) {
+            mostrarSistema();
+            carregarDados();
+        }
+    });
+
+    async function fazerLogin(e) {
+        e.preventDefault();
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+        const url = document.getElementById('login-url').value.trim();
+
+        if (!url.startsWith("https://script.google.com/")) {
+            showToast("URL inválida. Deve começar com https://script.google.com/");
+            return;
+        }
+
+        const btn = document.getElementById('btn-login');
+        btn.disabled = true;
+        btn.textContent = "Verificando...";
+
+        try {
+            const fullUrl = `${url}?user=${encodeURIComponent(user)}&pass=${encodeURIComponent(pass)}`;
+            const resp = await fetch(fullUrl);
+            const data = await resp.json();
+
+            if (data.erro) {
+                showToast(data.erro);
+                btn.disabled = false;
+                btn.textContent = "Entrar";
+                return;
+            }
+
+            authData = { user, pass, url };
+            localStorage.setItem("villeart_auth", JSON.stringify(authData));
+            localStorage.setItem("villeart_script_url", url);
+
+            produtos = data.produtos || [];
+            vendas = data.vendas || [];
+
+            mostrarSistema();
+            renderProdutos();
+            renderVendas();
+            popularFiltroMeses();
+            gerarRelatorio();
+            showToast("Bem-vindo à Ville Art!");
+        } catch (err) {
+            console.error(err);
+            showToast("Erro ao conectar. Verifique a URL e se implantou a nova versão.");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Entrar";
+        }
+    }
+
+    function fazerLogout() {
+        localStorage.removeItem("villeart_auth");
+        authData = null;
+        document.getElementById('login-pass').value = "";
+        document.getElementById('app-screen').style.display = "none";
+        document.getElementById('login-screen').style.display = "flex";
+    }
+
+    function mostrarSistema() {
+        document.getElementById('login-screen').style.display = "none";
+        document.getElementById('app-screen').style.display = "block";
     }
 
     function switchTab(tab) {
@@ -708,51 +738,18 @@
         }
     }
 
-    function atualizarStatusConexao() {
-        const pill = document.getElementById('sync-status');
-        document.getElementById('config-url').value = APPS_SCRIPT_URL;
-        if (APPS_SCRIPT_URL) {
-            pill.textContent = "● Conectado ao Google Sheets";
-            pill.classList.add('online');
-        } else {
-            pill.textContent = "● Clique para colar URL do Script";
-            pill.classList.remove('online');
-        }
-    }
-
-    function salvarUrlConfig() {
-        const url = document.getElementById('config-url').value.trim();
-        if (!url.startsWith("https://script.google.com/")) {
-            showToast("URL inválida. Ela deve começar com https://script.google.com/");
-            return;
-        }
-        APPS_SCRIPT_URL = url;
-        localStorage.setItem("villeart_script_url", url);
-        atualizarStatusConexao();
-        showToast("URL salva! Buscando dados da planilha...");
-        carregarDados();
-        switchTab('vendas');
-    }
-
-    // Buscar dados da Planilha Google
     async function carregarDados() {
-        atualizarStatusConexao();
-        if (!APPS_SCRIPT_URL) {
-            // Dados de exemplo caso ainda não tenha colado o link
-            if (produtos.length === 0) {
-                produtos = [
-                    { id: 1, nome: "Boneco Articulado X (Exemplo)", preco: 65.00, pesoGramas: 112, custoKg: 60.00, custoMaterial: 6.72, foto: "" }
-                ];
-            }
-            renderProdutos();
-            renderVendas();
-            return;
-        }
-
+        if (!authData) return;
         try {
-            showToast("Sincronizando com a planilha...");
-            const resp = await fetch(APPS_SCRIPT_URL);
+            showToast("Sincronizando...");
+            const fullUrl = `${authData.url}?user=${encodeURIComponent(authData.user)}&pass=${encodeURIComponent(authData.pass)}`;
+            const resp = await fetch(fullUrl);
             const data = await resp.json();
+            if (data.erro) {
+                showToast(data.erro);
+                fazerLogout();
+                return;
+            }
             produtos = data.produtos || [];
             vendas = data.vendas || [];
             renderProdutos();
@@ -761,12 +758,10 @@
             gerarRelatorio();
             showToast("Dados atualizados!");
         } catch (err) {
-            console.error(err);
-            showToast("Erro ao conectar com a planilha. Verifique a URL.");
+            showToast("Erro ao sincronizar com a planilha.");
         }
     }
 
-    // Cálculo preview de material no cadastro de produto
     function calcularPreviewMaterial() {
         const peso = parseFloat(document.getElementById('prod-peso').value) || 0;
         const custoKg = parseFloat(document.getElementById('prod-custo-kg').value) || 0;
@@ -832,6 +827,8 @@
 
         const enviar = async (fotoBase64) => {
             const novoProd = {
+                user: authData.user,
+                pass: authData.pass,
                 acao: "NOVO_PRODUTO",
                 id: Date.now(),
                 nome,
@@ -842,17 +839,21 @@
                 foto: fotoBase64
             };
 
-            if (APPS_SCRIPT_URL) {
-                try {
-                    await fetch(APPS_SCRIPT_URL, {
-                        method: "POST",
-                        body: JSON.stringify(novoProd)
-                    });
-                } catch (e) {
-                    showToast("Erro ao salvar na planilha.");
+            try {
+                const resp = await fetch(authData.url, {
+                    method: "POST",
+                    body: JSON.stringify(novoProd)
+                });
+                const res = await resp.json();
+                if (res.erro) {
+                    showToast(res.erro);
                     btn.disabled = false;
                     return;
                 }
+            } catch (e) {
+                showToast("Erro ao salvar na planilha.");
+                btn.disabled = false;
+                return;
             }
 
             produtos.push(novoProd);
@@ -868,7 +869,6 @@
         };
 
         if (fotoInput.files && fotoInput.files[0]) {
-            // Redimensiona imagem para não estourar limite de célula da planilha
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
@@ -889,7 +889,6 @@
         }
     }
 
-    // Carrinho e Cálculos da Venda
     function addToCart() {
         const prodId = String(document.getElementById('venda-produto-select').value);
         const qtd = parseInt(document.getElementById('venda-qtd').value) || 1;
@@ -981,11 +980,12 @@
 
         const fin = atualizarResumoVenda();
         const agora = new Date();
-        // Formato DD/MM/AAAA HH:MM
         const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         const itensTexto = carrinhoAtual.map(i => `${i.qtd}x ${i.nome}`).join(', ');
 
         const payload = {
+            user: authData.user,
+            pass: authData.pass,
             acao: "NOVA_VENDA",
             id: Date.now(),
             data: dataFormatada,
@@ -1002,17 +1002,21 @@
             itens: [...carrinhoAtual]
         };
 
-        if (APPS_SCRIPT_URL) {
-            try {
-                await fetch(APPS_SCRIPT_URL, {
-                    method: "POST",
-                    body: JSON.stringify(payload)
-                });
-            } catch (err) {
-                showToast("Erro ao enviar venda para a planilha.");
+        try {
+            const resp = await fetch(authData.url, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+            const res = await resp.json();
+            if (res.erro) {
+                showToast(res.erro);
                 btn.disabled = false;
                 return;
             }
+        } catch (err) {
+            showToast("Erro ao enviar venda para a planilha.");
+            btn.disabled = false;
+            return;
         }
 
         vendas.unshift(payload);
@@ -1023,7 +1027,7 @@
         renderCart();
         renderVendas();
         btn.disabled = false;
-        showToast("Venda registrada na planilha e e-mail enviado!");
+        showToast("Venda registrada e e-mail enviado!");
     }
 
     async function concluirVenda(id) {
@@ -1034,15 +1038,18 @@
         renderVendas();
         showToast(`Pedido "${venda.cliente}" concluído!`);
 
-        if (APPS_SCRIPT_URL) {
-            try {
-                await fetch(APPS_SCRIPT_URL, {
-                    method: "POST",
-                    body: JSON.stringify({ acao: "CONCLUIR_VENDA", id })
-                });
-            } catch (e) {
-                showToast("Aviso: falha ao sincronizar baixa com a planilha.");
-            }
+        try {
+            await fetch(authData.url, {
+                method: "POST",
+                body: JSON.stringify({
+                    user: authData.user,
+                    pass: authData.pass,
+                    acao: "CONCLUIR_VENDA",
+                    id
+                })
+            });
+        } catch (e) {
+            showToast("Aviso: falha ao sincronizar baixa com a planilha.");
         }
     }
 
@@ -1102,14 +1109,10 @@
         });
     }
 
-    // =========================================================================
-    // RELATÓRIO MENSAL CONSOLIDADO POR PRODUTO
-    // =========================================================================
     function extrairMesAno(dataStr) {
-        // Espera "DD/MM/AAAA ..."
         const partes = String(dataStr).split(' ')[0].split('/');
         if (partes.length === 3) {
-            return `${partes[1].padStart(2, '0')}/${partes[2]}`; // MM/AAAA
+            return `${partes[1].padStart(2, '0')}/${partes[2]}`;
         }
         return "Sem Data";
     }
@@ -1146,12 +1149,7 @@
             return matchMes && matchStatus;
         });
 
-        let totFaturado = 0;
-        let totTaxas = 0;
-        let totProducao = 0;
-        let totLucro = 0;
-        let totGramas = 0;
-
+        let totFaturado = 0, totTaxas = 0, totProducao = 0, totLucro = 0, totGramas = 0;
         const mapaProdutos = {};
 
         vendasFiltradas.forEach(v => {
@@ -1166,20 +1164,11 @@
             itens.forEach(item => {
                 const nome = item.nome;
                 if (!mapaProdutos[nome]) {
-                    mapaProdutos[nome] = {
-                        nome,
-                        qtd: 0,
-                        faturado: 0,
-                        taxas: 0,
-                        producao: 0,
-                        lucro: 0,
-                        gramas: 0
-                    };
+                    mapaProdutos[nome] = { nome, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0, gramas: 0 };
                 }
 
                 const fatItem = item.preco * item.qtd;
                 const prodItem = (item.custoMaterial || 0) * item.qtd;
-                // Rateia a taxa do pedido proporcionalmente ao valor de cada item no pedido
                 const proporcao = fatItem / somaVendaItens;
                 const taxaItem = (Number(v.taxas) || 0) * proporcao;
                 const lucroItem = fatItem - prodItem - taxaItem;
@@ -1196,7 +1185,6 @@
             });
         });
 
-        // Atualiza KPIs
         document.getElementById('kpi-faturado').textContent = `R$ ${totFaturado.toFixed(2)}`;
         document.getElementById('kpi-taxas').textContent = `R$ ${totTaxas.toFixed(2)}`;
         document.getElementById('kpi-producao').textContent = `R$ ${totProducao.toFixed(2)}`;
@@ -1205,7 +1193,6 @@
             ? `${totGramas}g (${(totGramas/1000).toFixed(2)}kg)` 
             : `${totGramas}g`;
 
-        // Atualiza Tabela
         const tbody = document.getElementById('tabela-relatorio-body');
         tbody.innerHTML = '';
         ultimoRelatorioLinhas = Object.values(mapaProdutos).sort((a, b) => b.qtd - a.qtd);
@@ -1245,9 +1232,6 @@
         link.download = `relatorio_ville_art_${document.getElementById('rel-mes').value.replace('/','-')}.csv`;
         link.click();
     }
-
-    // Inicialização
-    carregarDados();
 </script>
 
 </body>
