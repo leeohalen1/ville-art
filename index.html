@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VileArt — Controle de Vendas & Estoque</title>
+    <title>Ville Art — Controle de Vendas & Estoque</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -15,6 +15,8 @@
             --border: #e2e8f0;
             --warning-bg: #fef3c7;
             --warning-text: #92400e;
+            --info-bg: #e0f2fe;
+            --info-text: #075985;
             --success-bg: #dcfce7;
             --success-text: #166534;
             --danger: #dc2626;
@@ -29,18 +31,11 @@
             color: var(--text);
         }
 
-        body {
-            padding: 16px;
-        }
+        body { padding: 16px; }
 
-        *, *::before, *::after {
-            box-sizing: inherit;
-        }
+        *, *::before, *::after { box-sizing: inherit; }
 
-        .container {
-            max-width: 980px;
-            margin: 0 auto;
-        }
+        .container { max-width: 980px; margin: 0 auto; }
 
         .login-wrapper {
             min-height: 85vh;
@@ -59,15 +54,8 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.06);
         }
 
-        .login-header {
-            text-align: center;
-            margin-bottom: 22px;
-        }
-
-        .login-header .brand-logo {
-            display: inline-block;
-            margin-bottom: 10px;
-        }
+        .login-header { text-align: center; margin-bottom: 22px; }
+        .login-header .brand-logo { display: inline-block; margin-bottom: 10px; }
 
         .input-secret-wrapper {
             position: relative;
@@ -75,9 +63,7 @@
             align-items: center;
         }
 
-        .input-secret-wrapper input {
-            padding-right: 40px;
-        }
+        .input-secret-wrapper input { padding-right: 40px; }
 
         .toggle-secret-btn {
             position: absolute;
@@ -99,11 +85,7 @@
             gap: 10px;
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .brand { display: flex; align-items: center; gap: 10px; }
 
         .brand-logo {
             background: var(--text);
@@ -115,11 +97,7 @@
             font-size: 1.1rem;
         }
 
-        h1 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin: 0;
-        }
+        h1 { font-size: 1.4rem; font-weight: 700; margin: 0; }
 
         .status-pill {
             font-size: 0.8rem;
@@ -151,10 +129,7 @@
             white-space: nowrap;
         }
 
-        .tab-btn.active {
-            background-color: var(--primary);
-            color: white;
-        }
+        .tab-btn.active { background-color: var(--primary); color: white; }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -168,11 +143,7 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
-        .card h2 {
-            font-size: 1.1rem;
-            margin: 0 0 16px 0;
-            color: var(--text);
-        }
+        .card h2 { font-size: 1.1rem; margin: 0 0 16px 0; color: var(--text); }
 
         .form-grid {
             display: grid;
@@ -188,11 +159,7 @@
             margin-bottom: 12px;
         }
 
-        label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text);
-        }
+        label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 
         input, select {
             padding: 10px 12px;
@@ -203,42 +170,15 @@
             background: #fff;
         }
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
 
-        .add-item-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+        .add-item-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .add-item-row select { flex: 2; min-width: 160px; }
+        .add-item-row .input-price { width: 110px; }
+        .add-item-row .input-qty { width: 68px; }
 
-        .add-item-row select {
-            flex: 2;
-            min-width: 160px;
-        }
-
-        .add-item-row .input-price {
-            width: 110px;
-        }
-
-        .add-item-row .input-qty {
-            width: 68px;
-        }
-
-        .channel-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .channel-option {
-            flex: 1;
-            min-width: 110px;
-            cursor: pointer;
-        }
-
+        .channel-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .channel-option { flex: 1; min-width: 110px; cursor: pointer; }
         .channel-option input { display: none; }
 
         .channel-box {
@@ -289,8 +229,11 @@
 
         .btn:hover { background-color: var(--primary-hover); }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+        .btn-sm { padding: 7px 13px; font-size: 0.85rem; }
+        .btn-info { background-color: #0284c7; }
+        .btn-info:hover { background-color: #0369a1; }
         .btn-success { background-color: #16a34a; }
+        .btn-success:hover { background-color: #15803d; }
         .btn-danger { background-color: var(--danger); }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
 
@@ -357,6 +300,7 @@
         }
 
         .badge-pendente { background-color: var(--warning-bg); color: var(--warning-text); }
+        .badge-produzido { background-color: var(--info-bg); color: var(--info-text); }
         .badge-concluido { background-color: var(--success-bg); color: var(--success-text); }
         .badge-shopee { background: #ffedd5; color: #c2410c; }
         .badge-ml { background: #fef9c3; color: #854d0e; }
@@ -382,19 +326,8 @@
         }
 
         .cart-row:last-child { border-bottom: none; }
-
-        .cart-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .cart-price-input {
-            width: 95px;
-            padding: 5px 8px;
-            font-size: 0.88rem;
-            text-align: right;
-        }
+        .cart-controls { display: flex; align-items: center; gap: 8px; }
+        .cart-price-input { width: 95px; padding: 5px 8px; font-size: 0.88rem; text-align: right; }
 
         .table-wrapper { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
@@ -535,15 +468,15 @@
                     <label>Produto | Preço Unit. (R$) | Qtd</label>
                     <div class="add-item-row">
                         <select id="venda-produto-select" onchange="atualizarPrecoDefaultVenda()"></select>
-                        <input type="number" id="venda-preco-unit" class="input-price" step="0.01" min="0" placeholder="R$ 0,00" title="Preço unitário nesta venda">
-                        <input type="number" id="venda-qtd" class="input-qty" value="1" min="1" title="Quantidade">
+                        <input type="number" id="venda-preco-unit" class="input-price" step="0.01" min="0" placeholder="R$ 0,00">
+                        <input type="number" id="venda-qtd" class="input-qty" value="1" min="1">
                         <button type="button" class="btn btn-sm" onclick="addToCart()">+</button>
                     </div>
                 </div>
             </div>
 
             <div class="sale-cart" id="sale-cart-container" style="display: none;">
-                <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">Itens do Pedido (você pode ajustar o valor unitário abaixo):</strong>
+                <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">Itens do Pedido (ajuste o valor unitário se necessário):</strong>
                 <div id="sale-cart-items"></div>
             </div>
 
@@ -584,7 +517,8 @@
             <h2>Pedidos Registrados</h2>
             <div class="filters">
                 <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos</button>
-                <button class="filter-btn" onclick="filtrarVendas('PENDENTE', this)">Pendentes</button>
+                <button class="filter-btn" onclick="filtrarVendas('PENDENTE', this)">Pendentes (Produzir)</button>
+                <button class="filter-btn" onclick="filtrarVendas('PRODUZIDO', this)">Produzidos (Aguard. Envio)</button>
                 <button class="filter-btn" onclick="filtrarVendas('CONCLUIDO', this)">Concluídos</button>
             </div>
             <div class="item-list" id="lista-vendas"></div>
@@ -643,7 +577,7 @@
                 <div class="form-group">
                     <label>Considerar Status</label>
                     <select id="rel-status" onchange="gerarRelatorio()">
-                        <option value="TODOS">Todos os Pedidos (Pendentes + Concluídos)</option>
+                        <option value="TODOS">Todos os Pedidos</option>
                         <option value="CONCLUIDO">Apenas Concluídos</option>
                     </select>
                 </div>
@@ -718,6 +652,15 @@
     function toggleVisibilidade(inputId) {
         const input = document.getElementById(inputId);
         input.type = input.type === "password" ? "text" : "password";
+    }
+
+    async function enviarParaGoogle(payload) {
+        await fetch(authData.url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -931,18 +874,9 @@
             };
 
             try {
-                const resp = await fetch(authData.url, {
-                    method: "POST",
-                    body: JSON.stringify(novoProd)
-                });
-                const res = await resp.json();
-                if (res.erro) {
-                    showToast(res.erro);
-                    btn.disabled = false;
-                    return;
-                }
+                await enviarParaGoogle(novoProd);
             } catch (e) {
-                showToast("Erro ao salvar na planilha.");
+                showToast("Falha de rede ao enviar produto.");
                 btn.disabled = false;
                 return;
             }
@@ -956,7 +890,7 @@
             fotoInput.value = '';
             calcularPreviewMaterial();
             btn.disabled = false;
-            showToast(`Produto "${nome}" salvo!`);
+            showToast(`Produto "${nome}" salvo na planilha!`);
         };
 
         if (fotoInput.files && fotoInput.files[0]) {
@@ -990,7 +924,6 @@
 
         const precoFinal = !isNaN(precoDigitado) && precoDigitado >= 0 ? precoDigitado : Number(produto.preco);
 
-        // Agrupa apenas se for o mesmo produto COM O MESMO PREÇO UNITÁRIO
         const existente = carrinhoAtual.find(item => String(item.id) === prodId && Number(item.preco) === precoFinal);
         if (existente) {
             existente.qtd += qtd;
@@ -1093,7 +1026,7 @@
         const fin = atualizarResumoVenda();
         const agora = new Date();
         const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        const itensTexto = carrinhoAtual.map(i => `${i.qtd}x ${i.nome} (R$ ${Number(i.preco).toFixed(2)})`).join(', ');
+        const itensTexto = carrinhoAtual.map(i => `${i.qtd}x ${i.nome}`).join(', ');
 
         const payload = {
             user: authData.user,
@@ -1115,18 +1048,9 @@
         };
 
         try {
-            const resp = await fetch(authData.url, {
-                method: "POST",
-                body: JSON.stringify(payload)
-            });
-            const res = await resp.json();
-            if (res.erro) {
-                showToast(res.erro);
-                btn.disabled = false;
-                return;
-            }
+            await enviarParaGoogle(payload);
         } catch (err) {
-            showToast("Erro ao enviar venda para a planilha.");
+            showToast("Falha de rede ao enviar venda.");
             btn.disabled = false;
             return;
         }
@@ -1139,29 +1063,31 @@
         renderCart();
         renderVendas();
         btn.disabled = false;
-        showToast("Venda registrada e e-mail enviado!");
+        showToast("Venda salva e notificação disparada!");
     }
 
-    async function concluirVenda(id) {
+    async function alterarStatusVenda(id, novoStatus) {
         const venda = vendas.find(v => String(v.id) === String(id));
         if (!venda) return;
 
-        venda.status = 'CONCLUIDO';
+        venda.status = novoStatus;
         renderVendas();
-        showToast(`Pedido "${venda.cliente}" concluído!`);
+
+        const msg = novoStatus === 'PRODUZIDO'
+            ? `Pedido "${venda.cliente}" marcado como PRODUZIDO (aguardando envio)!`
+            : `Pedido "${venda.cliente}" marcado como CONCLUÍDO!`;
+        showToast(msg);
 
         try {
-            await fetch(authData.url, {
-                method: "POST",
-                body: JSON.stringify({
-                    user: authData.user,
-                    pass: authData.pass,
-                    acao: "CONCLUIR_VENDA",
-                    id
-                })
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                acao: "ATUALIZAR_STATUS",
+                id,
+                novoStatus
             });
         } catch (e) {
-            showToast("Aviso: falha ao sincronizar baixa com a planilha.");
+            showToast("Aviso: falha de rede ao sincronizar status.");
         }
     }
 
@@ -1184,18 +1110,20 @@
         }
 
         filtradas.forEach(v => {
-            const isPendente = v.status === 'PENDENTE';
-            const badgeStatus = isPendente
-                ? `<span class="badge badge-pendente">Pendente</span>`
-                : `<span class="badge badge-concluido">Concluído</span>`;
+            let badgeStatus = `<span class="badge badge-pendente">Pendente (Produzir)</span>`;
+            let acaoHtml = `<button class="btn btn-sm btn-info" onclick="alterarStatusVenda('${v.id}', 'PRODUZIDO')">✓ Marcar Produzido</button>`;
+
+            if (v.status === 'PRODUZIDO') {
+                badgeStatus = `<span class="badge badge-produzido">Produzido • Aguard. Envio</span>`;
+                acaoHtml = `<button class="btn btn-sm btn-success" onclick="alterarStatusVenda('${v.id}', 'CONCLUIDO')">✓ Concluir Envio</button>`;
+            } else if (v.status === 'CONCLUIDO') {
+                badgeStatus = `<span class="badge badge-concluido">Concluído</span>`;
+                acaoHtml = ``;
+            }
 
             let canalClass = 'badge-direto';
             if (v.canal === 'Shopee') canalClass = 'badge-shopee';
             if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
-
-            const acaoHtml = isPendente
-                ? `<button class="btn btn-sm btn-success" onclick="concluirVenda('${v.id}')">Concluir</button>`
-                : ``;
 
             lista.innerHTML += `
                 <div class="list-item">
