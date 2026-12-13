@@ -326,9 +326,23 @@
         }
 
         .deadline-line {
-            font-size: 0.96rem;
+            font-size: 0.94rem;
             margin: 4px 0;
             line-height: 1.4;
+        }
+
+        .deadline-subline {
+            font-size: 0.85rem;
+            margin: 3px 0;
+            line-height: 1.35;
+            opacity: 0.92;
+        }
+
+        .deadline-divider {
+            border: none;
+            border-top: 1px solid currentColor;
+            opacity: 0.2;
+            margin: 8px 0;
         }
 
         .deadline-hint {
@@ -1364,6 +1378,8 @@
                 return prazo === col.dataIso && naoEnviado;
             });
 
+            const qtdNaoProduzidos = pedidosDia.filter(v => v.status === 'PENDENTE').length;
+            const qtdNaoEnviados = pedidosDia.filter(v => v.status === 'PRODUZIDO').length;
             const ativoClass = dataPrazoSelecionada === col.dataIso ? 'active' : '';
 
             grid.innerHTML += `
@@ -1371,6 +1387,9 @@
                     <span class="deadline-tag">${col.titulo}</span>
                     <div class="deadline-line"><strong>Prazo:</strong> ${formatarPrazoBR(col.dataIso)}</div>
                     <div class="deadline-line"><strong>Nº de pedidos:</strong> ${pedidosDia.length}</div>
+                    <hr class="deadline-divider">
+                    <div class="deadline-subline">• Ainda não produzidos: <strong>${qtdNaoProduzidos}</strong></div>
+                    <div class="deadline-subline">• Ainda não enviados: <strong>${qtdNaoEnviados}</strong></div>
                     <span class="deadline-hint">${pedidosDia.length > 0 ? 'Clique para ver pedidos ▾' : 'Nenhum envio pendente'}</span>
                 </button>
             `;
