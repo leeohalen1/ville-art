@@ -862,6 +862,36 @@
         return s;
     }
 
+    // Converte qualquer formato de data (ISO, Date string longo do Google Sheets ou dd/mm/yyyy) para YYYY-MM-DD
+    function normalizarDataIso(valor) {
+        if (!valor) return "";
+        const s = String(valor).trim();
+        if (!s) return "";
+
+        // 1. Formato YYYY-MM-DD ou YYYY-MM-DDTHH:mm...
+        const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) {
+            return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+        }
+
+        // 2. Formato DD/MM/YYYY
+        const brMatch = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        if (brMatch) {
+            return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+        }
+
+        // 3. String de Date do JS/Google Sheets (ex: "Mon Dec 14 2026 00:00:00 GMT-0300...")
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+            const ano = parsed.getFullYear();
+            const mes = String(parsed.getMonth() + 1).padStart(2, '0');
+            const dia = String(parsed.getDate()).padStart(2, '0');
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        return "";
+    }
+
     function getDataIsoOffset(dias) {
         const d = new Date();
         d.setHours(0, 0, 0, 0);
@@ -872,26 +902,22 @@
         return `${ano}-${mes}-${dia}`;
     }
 
-    function formatarPrazoBR(prazoIso) {
-        if (!prazoIso) return "";
-        const s = String(prazoIso).trim();
-        if (s.includes("-")) {
-            const p = s.split("T")[0].split("-");
-            if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
-        }
-        return s;
+    function formatarPrazoBR(prazoValor) {
+        const iso = normalizarDataIso(prazoValor);
+        if (!iso) return String(prazoValor || "");
+        const p = iso.split("-");
+        return `${p[2]}/${p[1]}/${p[0]}`;
     }
 
-    function obterClassePrazo(prazoIso, status) {
-        if (!prazoIso || status === 'PAGAMENTO_PENDENTE' || status === 'PAGAMENTO_LIBERADO') {
+    function obterClassePrazo(prazoValor, status) {
+        const iso = normalizarDataIso(prazoValor);
+        if (!iso || status === 'PAGAMENTO_PENDENTE' || status === 'PAGAMENTO_LIBERADO') {
             return { classe: 'prazo-normal', prefixo: 'Prazo Envio:' };
         }
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);
 
-        const partes = String(prazoIso).split("T")[0].split("-");
-        if (partes.length !== 3) return { classe: 'prazo-normal', prefixo: 'Prazo Envio:' };
-
+        const partes = iso.split("-");
         const dataPrazo = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
         const diffDias = Math.round((dataPrazo - hoje) / (1000 * 60 * 60 * 24));
 
@@ -970,7 +996,11 @@
             document.getElementById('login-url').type = "password";
 
             produtos = data.produtos || [];
-            vendas = (data.vendas || []).map(v => ({ ...v, status: normalizarStatus(v.status) }));
+            vendas = (data.vendas || []).map(v => ({
+                ...v,
+                status: normalizarStatus(v.status),
+                prazoEnvio: normalizarDataIso(v.prazoEnvio)
+            }));
 
             mostrarSistema();
             renderProdutos();
@@ -1031,7 +1061,11 @@
                 return;
             }
             produtos = data.produtos || [];
-            vendas = (data.vendas || []).map(v => ({ ...v, status: normalizarStatus(v.status) }));
+            vendas = (data.vendas || []).map(v => ({
+                ...v,
+                status: normalizarStatus(v.status),
+                prazoEnvio: normalizarDataIso(v.prazoEnvio)
+            }));
             renderProdutos();
             renderPrazosProximos();
             renderVendas();
@@ -1273,7 +1307,7 @@
 
     async function registrarVenda() {
         const cliente = document.getElementById('venda-cliente').value.trim();
-        const prazoEnvio = document.getElementById('venda-prazo').value;
+        const prazoEnvio = normalizarDataIso(document.getElementById('venda-prazo').value);
         const obs = document.getElementById('venda-obs').value.trim();
         const canal = document.querySelector('input[name="venda-canal"]:checked').value;
 
@@ -1373,7 +1407,7 @@
 
         colunas.forEach(col => {
             const pedidosDia = vendas.filter(v => {
-                const prazo = String(v.prazoEnvio || "").split("T")[0];
+                const prazo = normalizarDataIso(v.prazoEnvio);
                 const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
                 return prazo === col.dataIso && naoEnviado;
             });
@@ -1423,7 +1457,7 @@
 
         const pedidosDia = vendas
             .filter(v => {
-                const prazo = String(v.prazoEnvio || "").split("T")[0];
+                const prazo = normalizarDataIso(v.prazoEnvio);
                 const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
                 return prazo === dataIso && naoEnviado;
             })
@@ -1488,8 +1522,8 @@
                 if (prioA !== prioB) return prioA - prioB;
 
                 if (prioA <= 2) {
-                    const pA = a.prazoEnvio || '9999-12-31';
-                    const pB = b.prazoEnvio || '9999-12-31';
+                    const pA = normalizarDataIso(a.prazoEnvio) || '9999-12-31';
+                    const pB = normalizarDataIso(b.prazoEnvio) || '9999-12-31';
                     if (pA !== pB) return pA.localeCompare(pB);
                 }
 
@@ -1521,9 +1555,10 @@
             if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
 
             let prazoHtml = '';
-            if (v.prazoEnvio) {
-                const infoPrazo = obterClassePrazo(v.prazoEnvio, v.status);
-                prazoHtml = `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(v.prazoEnvio)}</span>`;
+            const prazoIso = normalizarDataIso(v.prazoEnvio);
+            if (prazoIso) {
+                const infoPrazo = obterClassePrazo(prazoIso, v.status);
+                prazoHtml = `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(prazoIso)}</span>`;
             }
 
             lista.innerHTML += `
