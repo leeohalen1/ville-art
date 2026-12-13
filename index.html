@@ -312,6 +312,17 @@
         .badge-ml { background: #fef9c3; color: #854d0e; }
         .badge-direto { background: #dbeafe; color: #1e40af; }
 
+        .prazo-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        .prazo-urgente { background: #fee2e2; color: #b91c1c; }
+        .prazo-proximo { background: #ffedd5; color: #c2410c; }
+        .prazo-normal { background: #f1f5f9; color: #475569; }
+
         .sale-cart {
             background: var(--bg);
             padding: 12px;
@@ -504,13 +515,18 @@
                     <input type="text" id="venda-cliente" placeholder="Ex: #2409 - João Silva">
                 </div>
                 <div class="form-group">
-                    <label>Produto | Preço Unit. (R$) | Qtd</label>
-                    <div class="add-item-row">
-                        <select id="venda-produto-select" onchange="atualizarPrecoDefaultVenda()"></select>
-                        <input type="number" id="venda-preco-unit" class="input-price" step="0.01" min="0" placeholder="R$ 0,00">
-                        <input type="number" id="venda-qtd" class="input-qty" value="1" min="1">
-                        <button type="button" class="btn btn-sm" onclick="addToCart()">+</button>
-                    </div>
+                    <label>Prazo de Envio</label>
+                    <input type="date" id="venda-prazo">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Produto | Preço Unit. (R$) | Qtd</label>
+                <div class="add-item-row">
+                    <select id="venda-produto-select" onchange="atualizarPrecoDefaultVenda()"></select>
+                    <input type="number" id="venda-preco-unit" class="input-price" step="0.01" min="0" placeholder="R$ 0,00">
+                    <input type="number" id="venda-qtd" class="input-qty" value="1" min="1">
+                    <button type="button" class="btn btn-sm" onclick="addToCart()">+</button>
                 </div>
             </div>
 
@@ -555,7 +571,7 @@
         <div class="card">
             <h2>Pedidos Registrados</h2>
             <div class="filters">
-                <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos</button>
+                <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos (Por Prioridade)</button>
                 <button class="filter-btn" onclick="filtrarVendas('PENDENTE', this)">Pendentes (Produzir)</button>
                 <button class="filter-btn" onclick="filtrarVendas('PRODUZIDO', this)">Produzidos (Aguard. Envio)</button>
                 <button class="filter-btn" onclick="filtrarVendas('PAGAMENTO_PENDENTE', this)">Pagamento Pendente</button>
@@ -707,11 +723,46 @@
     let ultimoRelatorioLinhas = [];
     let ultimoRelatorioCanalLinhas = [];
 
-    // Normaliza status antigos ('CONCLUIDO') para 'PAGAMENTO_PENDENTE' (enviado aguardando liberação)
+    const ORDEM_STATUS = {
+        'PENDENTE': 1,
+        'PRODUZIDO': 2,
+        'PAGAMENTO_PENDENTE': 3,
+        'PAGAMENTO_LIBERADO': 4
+    };
+
     function normalizarStatus(status) {
         const s = String(status || 'PENDENTE').trim().toUpperCase();
         if (s === 'CONCLUIDO') return 'PAGAMENTO_PENDENTE';
         return s;
+    }
+
+    function formatarPrazoBR(prazoIso) {
+        if (!prazoIso) return "";
+        const s = String(prazoIso).trim();
+        if (s.includes("-")) {
+            const p = s.split("T")[0].split("-");
+            if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
+        }
+        return s;
+    }
+
+    function obterClassePrazo(prazoIso, status) {
+        if (!prazoIso || status === 'PAGAMENTO_PENDENTE' || status === 'PAGAMENTO_LIBERADO') {
+            return { classe: 'prazo-normal', prefixo: 'Prazo Envio:' };
+        }
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+
+        const partes = String(prazoIso).split("T")[0].split("-");
+        if (partes.length !== 3) return { classe: 'prazo-normal', prefixo: 'Prazo Envio:' };
+
+        const dataPrazo = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+        const diffDias = Math.round((dataPrazo - hoje) / (1000 * 60 * 60 * 24));
+
+        if (diffDias < 0) return { classe: 'prazo-urgente', prefixo: '⚠ ATRASADO:' };
+        if (diffDias === 0) return { classe: 'prazo-urgente', prefixo: '⚠ ENVIAR HOJE:' };
+        if (diffDias === 1) return { classe: 'prazo-proximo', prefixo: '⏰ Enviar Amanhã:' };
+        return { classe: 'prazo-normal', prefixo: 'Prazo Envio:' };
     }
 
     function showToast(msg) {
@@ -1084,6 +1135,7 @@
 
     async function registrarVenda() {
         const cliente = document.getElementById('venda-cliente').value.trim();
+        const prazoEnvio = document.getElementById('venda-prazo').value;
         const obs = document.getElementById('venda-obs').value.trim();
         const canal = document.querySelector('input[name="venda-canal"]:checked').value;
 
@@ -1108,6 +1160,7 @@
             data: dataFormatada,
             canal,
             cliente,
+            prazoEnvio,
             itensTexto,
             total: Number(fin.totalVenda.toFixed(2)),
             custoMaterial: Number(fin.custoMaterial.toFixed(2)),
@@ -1129,6 +1182,7 @@
 
         vendas.unshift(payload);
         document.getElementById('venda-cliente').value = '';
+        document.getElementById('venda-prazo').value = '';
         document.getElementById('venda-obs').value = '';
         document.getElementById('venda-taxas').value = '0';
         carrinhoAtual = [];
@@ -1176,7 +1230,24 @@
         const lista = document.getElementById('lista-vendas');
         lista.innerHTML = '';
 
-        const filtradas = vendas.filter(v => filtroAtual === 'TODOS' || v.status === filtroAtual);
+        const filtradas = vendas
+            .filter(v => filtroAtual === 'TODOS' || v.status === filtroAtual)
+            .slice()
+            .sort((a, b) => {
+                const prioA = ORDEM_STATUS[a.status] || 99;
+                const prioB = ORDEM_STATUS[b.status] || 99;
+                if (prioA !== prioB) return prioA - prioB;
+
+                // Para pedidos ainda não enviados (Pendente ou Produzido), prioriza prazo de envio mais próximo
+                if (prioA <= 2) {
+                    const pA = a.prazoEnvio || '9999-12-31';
+                    const pB = b.prazoEnvio || '9999-12-31';
+                    if (pA !== pB) return pA.localeCompare(pB);
+                }
+
+                // Desempate: mais recente primeiro
+                return Number(b.id) - Number(a.id);
+            });
 
         if (filtradas.length === 0) {
             lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma venda neste filtro.</p>`;
@@ -1202,6 +1273,12 @@
             if (v.canal === 'Shopee') canalClass = 'badge-shopee';
             if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
 
+            let prazoHtml = '';
+            if (v.prazoEnvio) {
+                const infoPrazo = obterClassePrazo(v.prazoEnvio, v.status);
+                prazoHtml = `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(v.prazoEnvio)}</span>`;
+            }
+
             lista.innerHTML += `
                 <div class="list-item">
                     <div style="flex: 1; min-width: 240px;">
@@ -1209,6 +1286,7 @@
                             <span class="badge ${canalClass}">${v.canal || 'Direto'}</span>
                             <span class="item-title" style="margin:0;">${v.cliente}</span>
                             ${badgeStatus}
+                            ${prazoHtml}
                         </div>
                         <div class="item-meta"><strong>Itens:</strong> ${v.itensTexto}</div>
                         <div class="item-meta">
@@ -1217,7 +1295,7 @@
                             Taxas: R$ ${Number(v.taxas).toFixed(2)} | 
                             <strong style="color: #16a34a;">Lucro: R$ ${Number(v.lucro).toFixed(2)}</strong>
                         </div>
-                        <div class="item-meta" style="font-size: 0.78rem;">Data: ${v.data}</div>
+                        <div class="item-meta" style="font-size: 0.78rem;">Pedido em: ${v.data}</div>
                         ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
                     </div>
                     <div>${acaoHtml}</div>
