@@ -256,6 +256,105 @@
         .finance-item span { display: block; font-size: 0.78rem; color: var(--text-muted); }
         .finance-item strong { font-size: 1.05rem; }
 
+        /* Grid de 3 colunas: Pedidos Próximos ao Prazo */
+        .deadline-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .deadline-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .deadline-card {
+            border-radius: 10px;
+            padding: 16px;
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            border: 2px solid transparent;
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .deadline-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        .deadline-card.hoje {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+        .deadline-card.hoje.active {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+        }
+
+        .deadline-card.amanha {
+            background-color: #fff7ed;
+            border-color: #fdba74;
+            color: #9a3412;
+        }
+        .deadline-card.amanha.active {
+            border-color: #ea580c;
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.18);
+        }
+
+        .deadline-card.depois {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+        .deadline-card.depois.active {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+        }
+
+        .deadline-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 8px;
+            opacity: 0.85;
+        }
+
+        .deadline-line {
+            font-size: 0.96rem;
+            margin: 4px 0;
+            line-height: 1.4;
+        }
+
+        .deadline-hint {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.76rem;
+            opacity: 0.8;
+        }
+
+        .deadline-drawer {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+
+        .deadline-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .item-list { display: flex; flex-direction: column; gap: 12px; }
 
         .list-item {
@@ -569,6 +668,18 @@
         </div>
 
         <div class="card">
+            <h2>Pedidos Próximos ao Prazo de Envio</h2>
+            <div class="deadline-grid" id="prazos-proximos-grid"></div>
+            <div class="deadline-drawer" id="prazos-lista-container" style="display: none;">
+                <div class="deadline-drawer-header">
+                    <strong id="prazos-lista-titulo" style="font-size: 0.95rem;"></strong>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="fecharDrawerPrazo()">Fechar ✕</button>
+                </div>
+                <div class="item-list" id="prazos-lista-itens"></div>
+            </div>
+        </div>
+
+        <div class="card">
             <h2>Pedidos Registrados</h2>
             <div class="filters">
                 <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos (Por Prioridade)</button>
@@ -720,6 +831,7 @@
     let vendas = [];
     let carrinhoAtual = [];
     let filtroAtual = 'TODOS';
+    let dataPrazoSelecionada = null;
     let ultimoRelatorioLinhas = [];
     let ultimoRelatorioCanalLinhas = [];
 
@@ -734,6 +846,16 @@
         const s = String(status || 'PENDENTE').trim().toUpperCase();
         if (s === 'CONCLUIDO') return 'PAGAMENTO_PENDENTE';
         return s;
+    }
+
+    function getDataIsoOffset(dias) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + dias);
+        const ano = d.getFullYear();
+        const mes = String(d.getMonth() + 1).padStart(2, '0');
+        const dia = String(d.getDate()).padStart(2, '0');
+        return `${ano}-${mes}-${dia}`;
     }
 
     function formatarPrazoBR(prazoIso) {
@@ -838,6 +960,7 @@
 
             mostrarSistema();
             renderProdutos();
+            renderPrazosProximos();
             renderVendas();
             popularFiltroMeses();
             gerarRelatorio();
@@ -896,6 +1019,7 @@
             produtos = data.produtos || [];
             vendas = (data.vendas || []).map(v => ({ ...v, status: normalizarStatus(v.status) }));
             renderProdutos();
+            renderPrazosProximos();
             renderVendas();
             popularFiltroMeses();
             gerarRelatorio();
@@ -1187,6 +1311,7 @@
         document.getElementById('venda-taxas').value = '0';
         carrinhoAtual = [];
         renderCart();
+        renderPrazosProximos();
         renderVendas();
         btn.disabled = false;
         showToast("Venda salva e notificação disparada!");
@@ -1197,6 +1322,7 @@
         if (!venda) return;
 
         venda.status = novoStatus;
+        renderPrazosProximos();
         renderVendas();
 
         const mensagens = {
@@ -1219,6 +1345,110 @@
         }
     }
 
+    function renderPrazosProximos() {
+        const grid = document.getElementById('prazos-proximos-grid');
+        if (!grid) return;
+
+        const colunas = [
+            { offset: 0, titulo: "Hoje", css: "hoje", dataIso: getDataIsoOffset(0) },
+            { offset: 1, titulo: "Amanhã", css: "amanha", dataIso: getDataIsoOffset(1) },
+            { offset: 2, titulo: "Depois de Amanhã", css: "depois", dataIso: getDataIsoOffset(2) }
+        ];
+
+        grid.innerHTML = '';
+
+        colunas.forEach(col => {
+            const pedidosDia = vendas.filter(v => {
+                const prazo = String(v.prazoEnvio || "").split("T")[0];
+                const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
+                return prazo === col.dataIso && naoEnviado;
+            });
+
+            const ativoClass = dataPrazoSelecionada === col.dataIso ? 'active' : '';
+
+            grid.innerHTML += `
+                <button type="button" class="deadline-card ${col.css} ${ativoClass}" onclick="selecionarPrazoDia('${col.dataIso}', '${col.titulo}')">
+                    <span class="deadline-tag">${col.titulo}</span>
+                    <div class="deadline-line"><strong>Prazo:</strong> ${formatarPrazoBR(col.dataIso)}</div>
+                    <div class="deadline-line"><strong>Nº de pedidos:</strong> ${pedidosDia.length}</div>
+                    <span class="deadline-hint">${pedidosDia.length > 0 ? 'Clique para ver pedidos ▾' : 'Nenhum envio pendente'}</span>
+                </button>
+            `;
+        });
+
+        if (dataPrazoSelecionada) {
+            renderDrawerPrazo(dataPrazoSelecionada);
+        }
+    }
+
+    function selecionarPrazoDia(dataIso, tituloDia) {
+        if (dataPrazoSelecionada === dataIso) {
+            fecharDrawerPrazo();
+            return;
+        }
+        dataPrazoSelecionada = dataIso;
+        renderPrazosProximos();
+    }
+
+    function fecharDrawerPrazo() {
+        dataPrazoSelecionada = null;
+        const container = document.getElementById('prazos-lista-container');
+        if (container) container.style.display = 'none';
+        renderPrazosProximos();
+    }
+
+    function renderDrawerPrazo(dataIso) {
+        const container = document.getElementById('prazos-lista-container');
+        const tituloEl = document.getElementById('prazos-lista-titulo');
+        const listaEl = document.getElementById('prazos-lista-itens');
+
+        const pedidosDia = vendas
+            .filter(v => {
+                const prazo = String(v.prazoEnvio || "").split("T")[0];
+                const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
+                return prazo === dataIso && naoEnviado;
+            })
+            .sort((a, b) => (ORDEM_STATUS[a.status] || 99) - (ORDEM_STATUS[b.status] || 99));
+
+        tituloEl.textContent = `Pedidos para envio em ${formatarPrazoBR(dataIso)} (${pedidosDia.length})`;
+        container.style.display = 'block';
+        listaEl.innerHTML = '';
+
+        if (pedidosDia.length === 0) {
+            listaEl.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Nenhum pedido pendente de envio para esta data.</p>`;
+            return;
+        }
+
+        pedidosDia.forEach(v => {
+            let badgeStatus = `<span class="badge badge-pendente">Pendente (Produzir)</span>`;
+            let acaoHtml = `<button class="btn btn-sm btn-info" onclick="alterarStatusVenda('${v.id}', 'PRODUZIDO')">✓ Marcar Produzido</button>`;
+
+            if (v.status === 'PRODUZIDO') {
+                badgeStatus = `<span class="badge badge-produzido">Produzido • Aguard. Envio</span>`;
+                acaoHtml = `<button class="btn btn-sm btn-purple" onclick="alterarStatusVenda('${v.id}', 'PAGAMENTO_PENDENTE')">✓ Concluir Envio</button>`;
+            }
+
+            let canalClass = 'badge-direto';
+            if (v.canal === 'Shopee') canalClass = 'badge-shopee';
+            if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
+
+            listaEl.innerHTML += `
+                <div class="list-item">
+                    <div style="flex: 1; min-width: 240px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+                            <span class="badge ${canalClass}">${v.canal || 'Direto'}</span>
+                            <span class="item-title" style="margin:0;">${v.cliente}</span>
+                            ${badgeStatus}
+                        </div>
+                        <div class="item-meta"><strong>Itens:</strong> ${v.itensTexto}</div>
+                        ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
+                    </div>
+                    <div>${acaoHtml}</div>
+                </div>
+            `;
+        });
+    }
+
     function filtrarVendas(filtro, btn) {
         filtroAtual = filtro;
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -1238,14 +1468,12 @@
                 const prioB = ORDEM_STATUS[b.status] || 99;
                 if (prioA !== prioB) return prioA - prioB;
 
-                // Para pedidos ainda não enviados (Pendente ou Produzido), prioriza prazo de envio mais próximo
                 if (prioA <= 2) {
                     const pA = a.prazoEnvio || '9999-12-31';
                     const pB = b.prazoEnvio || '9999-12-31';
                     if (pA !== pB) return pA.localeCompare(pB);
                 }
 
-                // Desempate: mais recente primeiro
                 return Number(b.id) - Number(a.id);
             });
 
