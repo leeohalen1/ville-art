@@ -208,6 +208,25 @@
             border-color: var(--primary);
         }
 
+        .add-item-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .add-item-row select {
+            flex: 2;
+            min-width: 160px;
+        }
+
+        .add-item-row .input-price {
+            width: 110px;
+        }
+
+        .add-item-row .input-qty {
+            width: 68px;
+        }
+
         .channel-group {
             display: flex;
             gap: 10px;
@@ -355,12 +374,27 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 6px 0;
+            padding: 8px 0;
             border-bottom: 1px solid var(--border);
             font-size: 0.9rem;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .cart-row:last-child { border-bottom: none; }
+
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-price-input {
+            width: 95px;
+            padding: 5px 8px;
+            font-size: 0.88rem;
+            text-align: right;
+        }
 
         .table-wrapper { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
@@ -498,17 +532,18 @@
                     <input type="text" id="venda-cliente" placeholder="Ex: #2409 - João Silva">
                 </div>
                 <div class="form-group">
-                    <label>Adicionar Produto</label>
-                    <div style="display: flex; gap: 8px;">
-                        <select id="venda-produto-select"></select>
-                        <input type="number" id="venda-qtd" value="1" min="1" style="width: 72px;">
+                    <label>Produto | Preço Unit. (R$) | Qtd</label>
+                    <div class="add-item-row">
+                        <select id="venda-produto-select" onchange="atualizarPrecoDefaultVenda()"></select>
+                        <input type="number" id="venda-preco-unit" class="input-price" step="0.01" min="0" placeholder="R$ 0,00" title="Preço unitário nesta venda">
+                        <input type="number" id="venda-qtd" class="input-qty" value="1" min="1" title="Quantidade">
                         <button type="button" class="btn btn-sm" onclick="addToCart()">+</button>
                     </div>
                 </div>
             </div>
 
             <div class="sale-cart" id="sale-cart-container" style="display: none;">
-                <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">Itens do Pedido:</strong>
+                <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">Itens do Pedido (você pode ajustar o valor unitário abaixo):</strong>
                 <div id="sale-cart-items"></div>
             </div>
 
@@ -565,7 +600,7 @@
                     <input type="text" id="prod-nome" placeholder="Ex: Boneco Articulado X">
                 </div>
                 <div class="form-group">
-                    <label>Preço de Venda (R$)</label>
+                    <label>Preço Base de Venda (R$)</label>
                     <input type="number" id="prod-preco" step="0.01" placeholder="0.00">
                 </div>
                 <div class="form-group">
@@ -812,6 +847,17 @@
         return custoMat;
     }
 
+    function atualizarPrecoDefaultVenda() {
+        const prodId = String(document.getElementById('venda-produto-select').value);
+        const produto = produtos.find(p => String(p.id) === prodId);
+        const precoInput = document.getElementById('venda-preco-unit');
+        if (produto) {
+            precoInput.value = Number(produto.preco).toFixed(2);
+        } else {
+            precoInput.value = "";
+        }
+    }
+
     function renderProdutos() {
         const lista = document.getElementById('lista-produtos');
         const select = document.getElementById('venda-produto-select');
@@ -820,13 +866,14 @@
 
         if (produtos.length === 0) {
             lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhum produto cadastrado ainda.</p>`;
+            document.getElementById('venda-preco-unit').value = "";
             return;
         }
 
         produtos.forEach(p => {
             const opt = document.createElement('option');
             opt.value = p.id;
-            opt.textContent = `${p.nome} — R$ ${Number(p.preco).toFixed(2)} (${p.pesoGramas}g)`;
+            opt.textContent = `${p.nome} — Base R$ ${Number(p.preco).toFixed(2)} (${p.pesoGramas}g)`;
             select.appendChild(opt);
 
             const imgHtml = p.foto 
@@ -840,7 +887,7 @@
                         <div>
                             <div class="item-title">${p.nome}</div>
                             <div class="item-meta">
-                                Venda: <strong>R$ ${Number(p.preco).toFixed(2)}</strong> • 
+                                Preço Base: <strong>R$ ${Number(p.preco).toFixed(2)}</strong> • 
                                 Peso: <strong>${p.pesoGramas}g</strong> • 
                                 Custo Filamento: <strong>R$ ${Number(p.custoMaterial).toFixed(2)}</strong> (base R$ ${Number(p.custoKg).toFixed(2)}/kg)
                             </div>
@@ -849,6 +896,8 @@
                 </div>
             `;
         });
+
+        atualizarPrecoDefaultVenda();
     }
 
     async function cadastrarProduto() {
@@ -860,7 +909,7 @@
         const fotoInput = document.getElementById('prod-foto');
 
         if (!nome || isNaN(preco)) {
-            showToast("Preencha o nome e o preço de venda.");
+            showToast("Preencha o nome e o preço base de venda.");
             return;
         }
 
@@ -934,24 +983,43 @@
     function addToCart() {
         const prodId = String(document.getElementById('venda-produto-select').value);
         const qtd = parseInt(document.getElementById('venda-qtd').value) || 1;
+        const precoDigitado = parseFloat(document.getElementById('venda-preco-unit').value);
         const produto = produtos.find(p => String(p.id) === prodId);
 
         if (!produto || qtd < 1) return;
 
-        const existente = carrinhoAtual.find(item => String(item.id) === prodId);
+        const precoFinal = !isNaN(precoDigitado) && precoDigitado >= 0 ? precoDigitado : Number(produto.preco);
+
+        // Agrupa apenas se for o mesmo produto COM O MESMO PREÇO UNITÁRIO
+        const existente = carrinhoAtual.find(item => String(item.id) === prodId && Number(item.preco) === precoFinal);
         if (existente) {
             existente.qtd += qtd;
         } else {
             carrinhoAtual.push({
                 id: produto.id,
                 nome: produto.nome,
-                preco: Number(produto.preco),
+                preco: precoFinal,
                 pesoGramas: Number(produto.pesoGramas) || 0,
                 custoMaterial: Number(produto.custoMaterial) || 0,
                 qtd
             });
         }
+
+        document.getElementById('venda-qtd').value = "1";
+        atualizarPrecoDefaultVenda();
         renderCart();
+    }
+
+    function atualizarPrecoItemCarrinho(idx, novoValor) {
+        const val = parseFloat(novoValor);
+        if (!isNaN(val) && val >= 0) {
+            carrinhoAtual[idx].preco = val;
+            const subEl = document.getElementById(`cart-sub-${idx}`);
+            if (subEl) {
+                subEl.textContent = `R$ ${(val * carrinhoAtual[idx].qtd).toFixed(2)}`;
+            }
+            atualizarResumoVenda();
+        }
     }
 
     function removeFromCart(idx) {
@@ -978,9 +1046,11 @@
             itemsDiv.innerHTML += `
                 <div class="cart-row">
                     <span><strong>${item.qtd}x</strong> ${item.nome} <small style="color:var(--text-muted)">(${pesoTotal}g)</small></span>
-                    <div>
-                        <span>R$ ${sub.toFixed(2)}</span>
-                        <button type="button" onclick="removeFromCart(${idx})" style="margin-left:8px; color:red; border:none; background:none; cursor:pointer; font-weight:bold;">✕</button>
+                    <div class="cart-controls">
+                        <label style="font-size:0.78rem; color:var(--text-muted); margin:0;">Unit. R$</label>
+                        <input type="number" class="cart-price-input" step="0.01" min="0" value="${Number(item.preco).toFixed(2)}" oninput="atualizarPrecoItemCarrinho(${idx}, this.value)">
+                        <strong id="cart-sub-${idx}" style="min-width: 78px; text-align: right;">R$ ${sub.toFixed(2)}</strong>
+                        <button type="button" onclick="removeFromCart(${idx})" style="color:red; border:none; background:none; cursor:pointer; font-weight:bold; font-size:1rem;">✕</button>
                     </div>
                 </div>
             `;
@@ -1023,7 +1093,7 @@
         const fin = atualizarResumoVenda();
         const agora = new Date();
         const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        const itensTexto = carrinhoAtual.map(i => `${i.qtd}x ${i.nome}`).join(', ');
+        const itensTexto = carrinhoAtual.map(i => `${i.qtd}x ${i.nome} (R$ ${Number(i.preco).toFixed(2)})`).join(', ');
 
         const payload = {
             user: authData.user,
