@@ -516,7 +516,6 @@
 
         .channel-summary-stats strong { color: var(--text); }
 
-        /* Estilos exclusivos da aba Financeiro / Caixa */
         .pin-lock-box {
             max-width: 380px;
             margin: 30px auto;
@@ -583,6 +582,17 @@
             background: #fef2f2;
             border-color: #fca5a5;
             color: #991b1b;
+        }
+
+        .link-discreto {
+            background: none;
+            border: none;
+            padding: 0;
+            margin-top: 4px;
+            font-size: 0.72rem;
+            color: var(--primary);
+            text-decoration: underline;
+            cursor: pointer;
         }
 
         #toast {
@@ -931,11 +941,12 @@
                     <button type="button" class="btn btn-sm btn-outline" onclick="bloquearFinanceiro()">🔒 Bloquear Espaço</button>
                 </div>
 
-                <div class="kpi-grid">
+                <div class="kpi-grid" style="margin-bottom: 0;">
                     <div class="kpi-card">
                         <span>Saldo Inicial</span>
                         <strong id="fin-kpi-inicial">R$ 0,00</strong>
                         <small>Base de partida</small>
+                        <button type="button" class="link-discreto" onclick="toggleEditorSaldoInicial()">Editar saldo inicial</button>
                     </div>
                     <div class="kpi-card">
                         <span>(+) Vendas Líquidas</span>
@@ -959,13 +970,14 @@
                     </div>
                 </div>
 
-                <!-- Configurar Saldo Inicial -->
-                <div style="background: var(--bg); padding: 14px; border-radius: 10px; border: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                <!-- Configurar Saldo Inicial (Oculto por padrão) -->
+                <div id="fin-editor-saldo-inicial" style="display: none; margin-top: 16px; background: var(--bg); padding: 14px; border-radius: 10px; border: 1px solid var(--border); gap: 10px; align-items: flex-end; flex-wrap: wrap;">
                     <div style="flex: 1; min-width: 200px;">
-                        <label style="display: block; margin-bottom: 6px;">Definir / Ajustar Saldo Inicial (use "-" para negativo)</label>
+                        <label style="display: block; margin-bottom: 6px;">Ajustar Saldo Inicial (use "-" para negativo)</label>
                         <input type="number" id="fin-input-saldo-inicial" step="0.01" placeholder="Ex: -1850.00">
                     </div>
                     <button type="button" class="btn btn-sm" id="btn-salvar-saldo-inicial" onclick="salvarSaldoInicial()">Salvar Saldo Inicial</button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="toggleEditorSaldoInicial(false)">Cancelar</button>
                 </div>
             </div>
 
@@ -1029,14 +1041,14 @@
                 <div class="item-list" id="fin-lista-despesas"></div>
             </div>
 
-            <!-- Dashboard de Projeção Baseado nas Vendas Atuais -->
+            <!-- Dashboard de Projeção Baseado nas Vendas a partir de 14/12/2026 -->
             <div class="card">
-                <h2>📊 Dashboard de Projeção (Ritmo Atual de Vendas)</h2>
+                <h2>📊 Dashboard de Projeção (A partir de 14/12/2026)</h2>
                 <div class="kpi-grid">
                     <div class="kpi-card">
                         <span>Frequência de Vendas</span>
                         <strong id="proj-freq-vendas">0 ped/dia</strong>
-                        <small id="proj-dias-analisados">Base: 0 dias de operação</small>
+                        <small id="proj-dias-analisados">Início em 14/12/2026</small>
                     </div>
                     <div class="kpi-card">
                         <span>Ticket Líquido Médio</span>
@@ -1046,7 +1058,7 @@
                     <div class="kpi-card">
                         <span>Entrada Líquida / Dia</span>
                         <strong id="proj-ritmo-dia" style="color: #16a34a;">R$ 0,00</strong>
-                        <small>Média diária acumulada</small>
+                        <small>Média diária a partir de 14/12</small>
                     </div>
                     <div class="kpi-card">
                         <span>Projeção Entrada / Mês</span>
@@ -1057,7 +1069,7 @@
 
                 <div id="proj-breakeven-box" class="breakeven-banner"></div>
 
-                <h3>Evolução Projetada do Caixa (Considerando Parcelas Futuras + Ritmo Atual de Vendas)</h3>
+                <h3>Evolução Projetada do Caixa (Considerando Parcelas Futuras + Ritmo de Vendas)</h3>
                 <div class="projecao-bars" id="proj-cards-horizonte"></div>
             </div>
         </div>
@@ -1075,6 +1087,9 @@
     }
 
     const PIN_FINANCEIRO = "74859632";
+    // Data de início da projeção (amanhã em relação à importação inicial de 13/12/2026)
+    const DATA_INICIO_PROJECAO = new Date(2026, 11, 14, 0, 0, 0, 0); // 14/12/2026
+
     let financeiroDesbloqueado = false;
 
     let produtos = [];
@@ -1136,10 +1151,12 @@
         const s = String(dataStr).trim();
         const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
         if (m) {
-            return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+            return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 0, 0, 0, 0);
         }
         const d = new Date(s);
-        return isNaN(d.getTime()) ? null : d;
+        if (isNaN(d.getTime())) return null;
+        d.setHours(0, 0, 0, 0);
+        return d;
     }
 
     function getDataIsoOffset(dias) {
@@ -1289,7 +1306,6 @@
     }
 
     function switchTab(tab) {
-        // Sempre tranca o espaço financeiro ao sair dele
         if (tab !== 'financeiro' && financeiroDesbloqueado) {
             bloquearFinanceiro(false);
         }
@@ -1355,6 +1371,7 @@
             document.getElementById('fin-pin-input').value = '';
             document.getElementById('fin-lock-screen').style.display = 'none';
             document.getElementById('fin-unlocked-content').style.display = 'block';
+            toggleEditorSaldoInicial(false);
             renderFinanceiro();
             showToast("Espaço Financeiro desbloqueado!");
         } else {
@@ -1369,7 +1386,18 @@
         document.getElementById('fin-pin-input').value = '';
         document.getElementById('fin-lock-screen').style.display = 'block';
         document.getElementById('fin-unlocked-content').style.display = 'none';
+        toggleEditorSaldoInicial(false);
         if (notificar) showToast("Espaço Financeiro bloqueado.");
+    }
+
+    function toggleEditorSaldoInicial(forcarEstado) {
+        const el = document.getElementById('fin-editor-saldo-inicial');
+        if (!el) return;
+        const mostrar = typeof forcarEstado === 'boolean' ? forcarEstado : (el.style.display === 'none');
+        el.style.display = mostrar ? 'flex' : 'none';
+        if (mostrar) {
+            document.getElementById('fin-input-saldo-inicial').focus();
+        }
     }
 
     function alternarModalidadeFin() {
@@ -1386,7 +1414,8 @@
     }
 
     async function salvarSaldoInicial() {
-        const valor = parseFloat(document.getElementById('fin-input-saldo-inicial').value);
+        const raw = document.getElementById('fin-input-saldo-inicial').value.replace(',', '.');
+        const valor = parseFloat(raw);
         if (isNaN(valor)) {
             showToast("Informe um valor válido para o saldo inicial.");
             return;
@@ -1394,12 +1423,10 @@
 
         const btn = document.getElementById('btn-salvar-saldo-inicial');
         btn.disabled = true;
+        btn.textContent = "Gravando...";
 
         const agora = new Date();
         const dataStr = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-        financeiroData.saldoInicial = valor;
-        renderFinanceiro();
 
         try {
             await enviarParaGoogle({
@@ -1410,11 +1437,23 @@
                 data: dataStr,
                 valor
             });
-            showToast("Saldo inicial salvo na planilha!");
+
+            await new Promise(r => setTimeout(r, 1200));
+            const fullUrl = `${authData.url}?user=${encodeURIComponent(authData.user)}&pass=${encodeURIComponent(authData.pass)}`;
+            const resp = await fetch(fullUrl);
+            const data = await resp.json();
+
+            if (data.financeiro) {
+                financeiroData = data.financeiro;
+                renderFinanceiro();
+                toggleEditorSaldoInicial(false);
+                showToast("Saldo inicial atualizado e confirmado!");
+            }
         } catch (err) {
             showToast("Falha de rede ao salvar saldo inicial.");
         } finally {
             btn.disabled = false;
+            btn.textContent = "Salvar Saldo Inicial";
         }
     }
 
@@ -1531,7 +1570,7 @@
         const saldoInicial = Number(financeiroData.saldoInicial) || 0;
         document.getElementById('fin-input-saldo-inicial').value = saldoInicial;
 
-        // Soma TODAS as vendas (mesmo pagamento pendente), descontando apenas as taxas da plataforma
+        // Soma TODAS as vendas registradas (mesmo pagamento pendente), descontando apenas as taxas da plataforma
         const receitaVendasSemTaxas = vendas.reduce((acc, v) => {
             const liqPlataforma = (Number(v.total) || 0) - (Number(v.taxas) || 0);
             return acc + liqPlataforma;
@@ -1622,49 +1661,83 @@
             });
         }
 
-        renderProjecaoFinanceira(saldoAtual, saldoFuturo, receitaVendasSemTaxas);
+        renderProjecaoFinanceira(saldoAtual, saldoFuturo);
     }
 
-    function renderProjecaoFinanceira(saldoAtual, saldoFuturo, receitaVendasSemTaxas) {
+    function renderProjecaoFinanceira(saldoAtual, saldoFuturo) {
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);
 
-        let primeiraData = null;
-        vendas.forEach(v => {
-            const dt = parseDataVendaBr(v.data);
-            if (dt && (!primeiraData || dt < primeiraData)) {
-                primeiraData = dt;
-            }
-        });
+        const bannerEl = document.getElementById('proj-breakeven-box');
+        const gridHorizonte = document.getElementById('proj-cards-horizonte');
+        gridHorizonte.innerHTML = '';
 
-        let diasOperacao = 1;
-        if (primeiraData) {
-            primeiraData.setHours(0, 0, 0, 0);
-            diasOperacao = Math.max(1, Math.round((hoje - primeiraData) / (1000 * 60 * 60 * 24)) + 1);
+        // Antes de 14/12/2026: não distorce a projeção com a carga histórica importada em 13/12/2026
+        if (hoje < DATA_INICIO_PROJECAO) {
+            document.getElementById('proj-freq-vendas').textContent = "—";
+            document.getElementById('proj-dias-analisados').textContent = "Inicia amanhã (14/12/2026)";
+            document.getElementById('proj-ticket-medio').textContent = "—";
+            document.getElementById('proj-ritmo-dia').textContent = "—";
+            document.getElementById('proj-ritmo-mes').textContent = "—";
+
+            bannerEl.className = "breakeven-banner alerta";
+            bannerEl.innerHTML = `📅 <strong>Projeção programada para iniciar amanhã (14/12/2026):</strong> As vendas importadas hoje (13/12/2026) já foram somadas ao seu <strong>Saldo Atual</strong>, mas foram desconsideradas do cálculo de ritmo diário para não distorcer a média.`;
+
+            [30, 60, 90, 180].forEach(dias => {
+                const mesesDecorridos = Math.round(dias / 30);
+                let parcelasVencidasNoPeriodo = 0;
+                financeiroData.despesas.forEach(d => {
+                    if (d.modalidade === 'PARCELADO') {
+                        const restantes = Math.max(0, d.totalParcelas - d.parcelasPagas);
+                        const parcelasNoHorizonte = Math.min(restantes, mesesDecorridos);
+                        parcelasVencidasNoPeriodo += parcelasNoHorizonte * d.valorParcela;
+                    }
+                });
+
+                const saldoSemNovasVendas = saldoAtual - parcelasVencidasNoPeriodo;
+                gridHorizonte.innerHTML += `
+                    <div class="proj-card">
+                        <div class="proj-card-header">Em ${dias} dias (${mesesDecorridos} mês${mesesDecorridos > 1 ? 'es' : ''})</div>
+                        <strong class="proj-val" style="color: var(--text-muted);">Aguardando 14/12</strong>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">
+                            Base sem vendas futuras: ${formatarMoeda(saldoSemNovasVendas)}<br>
+                            (-${formatarMoeda(parcelasVencidasNoPeriodo)} parcelas)
+                        </span>
+                    </div>
+                `;
+            });
+            return;
         }
 
-        const totalPedidos = vendas.length;
+        // A partir de 14/12/2026: considera apenas vendas de 14/12/2026 em diante
+        const vendasPosInicio = vendas.filter(v => {
+            const dt = parseDataVendaBr(v.data);
+            return dt && dt >= DATA_INICIO_PROJECAO;
+        });
+
+        const receitaPosInicio = vendasPosInicio.reduce((acc, v) => {
+            return acc + ((Number(v.total) || 0) - (Number(v.taxas) || 0));
+        }, 0);
+
+        const diasOperacao = Math.max(1, Math.round((hoje - DATA_INICIO_PROJECAO) / (1000 * 60 * 60 * 24)) + 1);
+        const totalPedidos = vendasPosInicio.length;
         const pedidosPorDia = totalPedidos / diasOperacao;
-        const ticketLiquidoMedio = totalPedidos > 0 ? (receitaVendasSemTaxas / totalPedidos) : 0;
-        const entradaDiariaMedia = receitaVendasSemTaxas / diasOperacao;
+        const ticketLiquidoMedio = totalPedidos > 0 ? (receitaPosInicio / totalPedidos) : 0;
+        const entradaDiariaMedia = receitaPosInicio / diasOperacao;
         const entradaMensalProjetada = entradaDiariaMedia * 30;
 
         document.getElementById('proj-freq-vendas').textContent = `${pedidosPorDia.toFixed(2).replace('.', ',')} ped/dia`;
-        document.getElementById('proj-dias-analisados').textContent = totalPedidos > 0 
-            ? `${totalPedidos} pedido(s) em ${diasOperacao} dia(s)` 
-            : `Sem vendas registradas ainda`;
+        document.getElementById('proj-dias-analisados').textContent = `${totalPedidos} pedido(s) em ${diasOperacao} dia(s) desde 14/12`;
         document.getElementById('proj-ticket-medio').textContent = formatarMoeda(ticketLiquidoMedio);
         document.getElementById('proj-ritmo-dia').textContent = formatarMoeda(entradaDiariaMedia);
         document.getElementById('proj-ritmo-mes').textContent = formatarMoeda(entradaMensalProjetada);
 
-        // Banner de Ponto de Equilíbrio (quando sai do negativo)
-        const bannerEl = document.getElementById('proj-breakeven-box');
         if (saldoFuturo >= 0) {
             bannerEl.className = "breakeven-banner positivo";
             bannerEl.innerHTML = `✅ <strong>Caixa no Azul!</strong> Mesmo descontando todas as parcelas futuras, seu saldo já está positivo em <strong>${formatarMoeda(saldoFuturo)}</strong>.`;
         } else if (entradaDiariaMedia <= 0) {
             bannerEl.className = "breakeven-banner negativo";
-            bannerEl.innerHTML = `⚠️ <strong>Sem ritmo de vendas calculado:</strong> Registre vendas para projetar em quantos dias você quitará o saldo futuro de <strong>${formatarMoeda(saldoFuturo)}</strong>.`;
+            bannerEl.innerHTML = `⚠️ <strong>Sem vendas registradas a partir de 14/12/2026:</strong> Assim que entrar a primeira venda de hoje em diante, o sistema calculará o prazo estimado para cobrir os <strong>${formatarMoeda(saldoFuturo)}</strong>.`;
         } else {
             const faltaParaZerar = Math.abs(saldoFuturo);
             const diasParaZerar = Math.ceil(faltaParaZerar / entradaDiariaMedia);
@@ -1673,19 +1746,14 @@
             const dataAlvoStr = dataAlvo.toLocaleDateString('pt-BR');
 
             bannerEl.className = "breakeven-banner alerta";
-            bannerEl.innerHTML = `⏳ <strong>Projeção de Quitação Total (Ponto de Equilíbrio):</strong> Mantendo a média atual de <strong>${pedidosPorDia.toFixed(2).replace('.', ',')} pedidos/dia</strong> (${formatarMoeda(entradaDiariaMedia)}/dia s/ taxas), você cobre todo o saldo negativo + parcelas futuras em aproximadamente <strong>${diasParaZerar} dia(s)</strong> (por volta de <strong>${dataAlvoStr}</strong>).`;
+            bannerEl.innerHTML = `⏳ <strong>Projeção de Quitação Total (Ponto de Equilíbrio):</strong> Mantendo a média de <strong>${pedidosPorDia.toFixed(2).replace('.', ',')} pedidos/dia</strong> (${formatarMoeda(entradaDiariaMedia)}/dia s/ taxas), você cobre todo o saldo negativo + parcelas futuras em aproximadamente <strong>${diasParaZerar} dia(s)</strong> (por volta de <strong>${dataAlvoStr}</strong>).`;
         }
 
-        // Simulação mês a mês (30, 60, 90, 180 dias) abatendo parcelas mensais que vencem em cada mês
         const horizontes = [30, 60, 90, 180];
-        const gridHorizonte = document.getElementById('proj-cards-horizonte');
-        gridHorizonte.innerHTML = '';
-
         horizontes.forEach(dias => {
             const mesesDecorridos = Math.round(dias / 30);
             const entradaAcumulada = entradaDiariaMedia * dias;
 
-            // Calcula quanto de parcelas vence nos próximos N meses
             let parcelasVencidasNoPeriodo = 0;
             financeiroData.despesas.forEach(d => {
                 if (d.modalidade === 'PARCELADO') {
