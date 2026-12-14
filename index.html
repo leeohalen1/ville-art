@@ -424,6 +424,7 @@
         .badge-shopee { background: #ffedd5; color: #c2410c; }
         .badge-ml { background: #fef9c3; color: #854d0e; }
         .badge-direto { background: #dbeafe; color: #1e40af; }
+        .badge-danger { background: #fee2e2; color: #b91c1c; }
 
         .prazo-tag {
             display: inline-block;
@@ -466,7 +467,7 @@
 
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 12px;
             margin-bottom: 20px;
         }
@@ -480,6 +481,7 @@
 
         .kpi-card span { font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px; }
         .kpi-card strong { font-size: 1.2rem; color: var(--text); }
+        .kpi-card small { display: block; font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; }
 
         .channel-summary-grid {
             display: grid;
@@ -513,6 +515,75 @@
         }
 
         .channel-summary-stats strong { color: var(--text); }
+
+        /* Estilos exclusivos da aba Financeiro / Caixa */
+        .pin-lock-box {
+            max-width: 380px;
+            margin: 30px auto;
+            text-align: center;
+            padding: 28px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .projecao-bars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .proj-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            background: #fff;
+        }
+
+        .proj-card-header {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .proj-val {
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .breakeven-banner {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+        }
+
+        .breakeven-banner.positivo {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #166534;
+        }
+
+        .breakeven-banner.alerta {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        .breakeven-banner.negativo {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
 
         #toast {
             position: fixed;
@@ -598,8 +669,10 @@
         <button class="tab-btn active" data-tab="vendas" onclick="switchTab('vendas')">Vendas / Pedidos</button>
         <button class="tab-btn" data-tab="produtos" onclick="switchTab('produtos')">Produtos Base</button>
         <button class="tab-btn" data-tab="relatorio" onclick="switchTab('relatorio')">Relatório Mensal</button>
+        <button class="tab-btn" data-tab="financeiro" onclick="switchTab('financeiro')">🔒 Financeiro / Caixa</button>
     </div>
 
+    <!-- ABA 1: VENDAS / PEDIDOS -->
     <div id="tab-vendas" class="tab-content active">
         <div class="card">
             <h2>Registrar Nova Venda</h2>
@@ -706,6 +779,7 @@
         </div>
     </div>
 
+    <!-- ABA 2: PRODUTOS BASE -->
     <div id="tab-produtos" class="tab-content">
         <div class="card">
             <h2>Cadastrar Novo Produto Base</h2>
@@ -743,6 +817,7 @@
         </div>
     </div>
 
+    <!-- ABA 3: RELATÓRIO MENSAL -->
     <div id="tab-relatorio" class="tab-content">
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
@@ -829,6 +904,164 @@
             </div>
         </div>
     </div>
+
+    <!-- ABA 4: ESPAÇO FINANCEIRO / CAIXA (SENHA 74859632) -->
+    <div id="tab-financeiro" class="tab-content">
+        <!-- Tela de Bloqueio por PIN -->
+        <div id="fin-lock-screen" class="pin-lock-box">
+            <div style="font-size: 2rem; margin-bottom: 8px;">🔐</div>
+            <h2 style="margin: 0 0 6px 0;">Espaço Financeiro Restrito</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 18px;">
+                Digite a senha numérica para acessar o fluxo de caixa, dívidas e projeções.
+            </p>
+            <form onsubmit="desbloquearFinanceiro(event)">
+                <div class="form-group">
+                    <input type="password" id="fin-pin-input" inputmode="numeric" placeholder="••••••••" required style="text-align: center; font-size: 1.2rem; letter-spacing: 3px;">
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Desbloquear Caixa</button>
+            </form>
+        </div>
+
+        <!-- Conteúdo Desbloqueado -->
+        <div id="fin-unlocked-content" style="display: none;">
+            <!-- Resumo de Saldos -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+                    <h2 style="margin: 0;">Resumo de Caixa & Endividamento</h2>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="bloquearFinanceiro()">🔒 Bloquear Espaço</button>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <span>Saldo Inicial</span>
+                        <strong id="fin-kpi-inicial">R$ 0,00</strong>
+                        <small>Base de partida</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span>(+) Vendas Líquidas</span>
+                        <strong id="fin-kpi-vendas" style="color: #16a34a;">R$ 0,00</strong>
+                        <small>Total vendas s/ taxas (todos status)</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span>(-) Gastos Pagos / À Vista</span>
+                        <strong id="fin-kpi-pagos" style="color: #dc2626;">R$ 0,00</strong>
+                        <small>À vista + parcelas já quitadas</small>
+                    </div>
+                    <div class="kpi-card" style="border-width: 2px;">
+                        <span>Saldo Atual em Caixa</span>
+                        <strong id="fin-kpi-atual">R$ 0,00</strong>
+                        <small>Inicial + Vendas - Pagos</small>
+                    </div>
+                    <div class="kpi-card" style="border-width: 2px;">
+                        <span>Saldo Futuro (Longo Prazo)</span>
+                        <strong id="fin-kpi-futuro">R$ 0,00</strong>
+                        <small id="fin-kpi-parcelas-rest">Descontando R$ 0,00 a vencer</small>
+                    </div>
+                </div>
+
+                <!-- Configurar Saldo Inicial -->
+                <div style="background: var(--bg); padding: 14px; border-radius: 10px; border: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="display: block; margin-bottom: 6px;">Definir / Ajustar Saldo Inicial (use "-" para negativo)</label>
+                        <input type="number" id="fin-input-saldo-inicial" step="0.01" placeholder="Ex: -1850.00">
+                    </div>
+                    <button type="button" class="btn btn-sm" id="btn-salvar-saldo-inicial" onclick="salvarSaldoInicial()">Salvar Saldo Inicial</button>
+                </div>
+            </div>
+
+            <!-- Cadastro de Compras de Suprimentos, Maquinário e Dívidas -->
+            <div class="card">
+                <h2>Registrar Compra de Suprimento, Maquinário ou Dívida</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Descrição da Compra / Dívida</label>
+                        <input type="text" id="fin-desc" placeholder="Ex: 3kg Filamento PLA ou Impressora Bambu A1">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="fin-categoria">
+                            <option value="Filamento / Suprimento">Filamento / Suprimento</option>
+                            <option value="Maquinário / Impressora">Maquinário / Impressora</option>
+                            <option value="Peças / Manutenção">Peças / Manutenção</option>
+                            <option value="Embalagem / Insumos">Embalagem / Insumos</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Forma de Pagamento</label>
+                        <select id="fin-modalidade" onchange="alternarModalidadeFin()">
+                            <option value="A_VISTA">Valor Inteiro (À Vista)</option>
+                            <option value="PARCELADO">Parcelado (Longo Prazo)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Total da Compra (R$)</label>
+                        <input type="number" id="fin-valor-total" step="0.01" min="0" placeholder="0.00" oninput="atualizarPreviewParcela()">
+                    </div>
+                </div>
+
+                <div id="fin-parcelas-box" class="form-grid" style="display: none; background: var(--bg); padding: 12px; border-radius: 8px; border: 1px dashed var(--border); margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Quantidade Total de Parcelas</label>
+                        <input type="number" id="fin-qtd-parcelas" min="2" max="60" value="12" oninput="atualizarPreviewParcela()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Parcelas Já Pagas (0 se compra nova)</label>
+                        <input type="number" id="fin-parcelas-pagas" min="0" max="60" value="0" oninput="atualizarPreviewParcela()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0; justify-content: center;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Valor de cada parcela:</span>
+                        <strong id="fin-preview-parcela" style="font-size: 1.05rem;">R$ 0,00 / mês</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Observações (opcional)</label>
+                    <input type="text" id="fin-obs" placeholder="Ex: Cartão Nubank dia 15, fornecedor X">
+                </div>
+
+                <button type="button" class="btn" id="btn-salvar-despesa" onclick="registrarDespesa()">Lançar no Caixa</button>
+            </div>
+
+            <!-- Lista de Compras e Dívidas -->
+            <div class="card">
+                <h2>Suprimentos, Maquinário & Parcelamentos Lançados</h2>
+                <div class="item-list" id="fin-lista-despesas"></div>
+            </div>
+
+            <!-- Dashboard de Projeção Baseado nas Vendas Atuais -->
+            <div class="card">
+                <h2>📊 Dashboard de Projeção (Ritmo Atual de Vendas)</h2>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <span>Frequência de Vendas</span>
+                        <strong id="proj-freq-vendas">0 ped/dia</strong>
+                        <small id="proj-dias-analisados">Base: 0 dias de operação</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span>Ticket Líquido Médio</span>
+                        <strong id="proj-ticket-medio">R$ 0,00</strong>
+                        <small>Valor venda s/ taxas</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span>Entrada Líquida / Dia</span>
+                        <strong id="proj-ritmo-dia" style="color: #16a34a;">R$ 0,00</strong>
+                        <small>Média diária acumulada</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span>Projeção Entrada / Mês</span>
+                        <strong id="proj-ritmo-mes" style="color: #16a34a;">R$ 0,00</strong>
+                        <small>Estimativa para 30 dias</small>
+                    </div>
+                </div>
+
+                <div id="proj-breakeven-box" class="breakeven-banner"></div>
+
+                <h3>Evolução Projetada do Caixa (Considerando Parcelas Futuras + Ritmo Atual de Vendas)</h3>
+                <div class="projecao-bars" id="proj-cards-horizonte"></div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div id="toast"></div>
@@ -841,8 +1074,12 @@
         localStorage.removeItem("villeart_auth");
     }
 
+    const PIN_FINANCEIRO = "74859632";
+    let financeiroDesbloqueado = false;
+
     let produtos = [];
     let vendas = [];
+    let financeiroData = { saldoInicial: 0, despesas: [] };
     let carrinhoAtual = [];
     let filtroAtual = 'TODOS';
     let dataPrazoSelecionada = null;
@@ -856,31 +1093,33 @@
         'PAGAMENTO_LIBERADO': 4
     };
 
+    function formatarMoeda(valor) {
+        const num = Number(valor) || 0;
+        const sinal = num < 0 ? "-" : "";
+        return `${sinal}R$ ${Math.abs(num).toFixed(2).replace('.', ',')}`;
+    }
+
     function normalizarStatus(status) {
         const s = String(status || 'PENDENTE').trim().toUpperCase();
         if (s === 'CONCLUIDO') return 'PAGAMENTO_PENDENTE';
         return s;
     }
 
-    // Converte qualquer formato de data (ISO, Date string longo do Google Sheets ou dd/mm/yyyy) para YYYY-MM-DD
     function normalizarDataIso(valor) {
         if (!valor) return "";
         const s = String(valor).trim();
         if (!s) return "";
 
-        // 1. Formato YYYY-MM-DD ou YYYY-MM-DDTHH:mm...
         const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (isoMatch) {
             return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
         }
 
-        // 2. Formato DD/MM/YYYY
         const brMatch = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
         if (brMatch) {
             return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
         }
 
-        // 3. String de Date do JS/Google Sheets (ex: "Mon Dec 14 2026 00:00:00 GMT-0300...")
         const parsed = new Date(s);
         if (!isNaN(parsed.getTime())) {
             const ano = parsed.getFullYear();
@@ -890,6 +1129,17 @@
         }
 
         return "";
+    }
+
+    function parseDataVendaBr(dataStr) {
+        if (!dataStr) return null;
+        const s = String(dataStr).trim();
+        const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        if (m) {
+            return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        }
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? null : d;
     }
 
     function getDataIsoOffset(dias) {
@@ -1001,6 +1251,7 @@
                 status: normalizarStatus(v.status),
                 prazoEnvio: normalizarDataIso(v.prazoEnvio)
             }));
+            financeiroData = data.financeiro || { saldoInicial: 0, despesas: [] };
 
             mostrarSistema();
             renderProdutos();
@@ -1008,6 +1259,7 @@
             renderVendas();
             popularFiltroMeses();
             gerarRelatorio();
+            renderFinanceiro();
             showToast("Bem-vindo à Ville Art!");
         } catch (err) {
             console.error(err);
@@ -1021,6 +1273,7 @@
     function fazerLogout() {
         localStorage.removeItem("villeart_auth");
         authData = null;
+        financeiroDesbloqueado = false;
         document.getElementById('login-user').value = "";
         document.getElementById('login-pass').value = "";
         document.getElementById('login-user').type = "password";
@@ -1036,6 +1289,11 @@
     }
 
     function switchTab(tab) {
+        // Sempre tranca o espaço financeiro ao sair dele
+        if (tab !== 'financeiro' && financeiroDesbloqueado) {
+            bloquearFinanceiro(false);
+        }
+
         document.querySelectorAll('.tab-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.tab === tab);
         });
@@ -1045,6 +1303,14 @@
         if (tab === 'relatorio') {
             popularFiltroMeses();
             gerarRelatorio();
+        } else if (tab === 'financeiro') {
+            if (!financeiroDesbloqueado) {
+                document.getElementById('fin-lock-screen').style.display = 'block';
+                document.getElementById('fin-unlocked-content').style.display = 'none';
+                setTimeout(() => document.getElementById('fin-pin-input').focus(), 100);
+            } else {
+                renderFinanceiro();
+            }
         }
     }
 
@@ -1066,17 +1332,386 @@
                 status: normalizarStatus(v.status),
                 prazoEnvio: normalizarDataIso(v.prazoEnvio)
             }));
+            financeiroData = data.financeiro || { saldoInicial: 0, despesas: [] };
+
             renderProdutos();
             renderPrazosProximos();
             renderVendas();
             popularFiltroMeses();
             gerarRelatorio();
+            if (financeiroDesbloqueado) renderFinanceiro();
             showToast("Dados atualizados!");
         } catch (err) {
             showToast("Erro ao sincronizar com a planilha.");
         }
     }
 
+    // --- FUNÇÕES DO ESPAÇO FINANCEIRO / CAIXA ---
+    function desbloquearFinanceiro(e) {
+        e.preventDefault();
+        const pin = document.getElementById('fin-pin-input').value.trim();
+        if (pin === PIN_FINANCEIRO) {
+            financeiroDesbloqueado = true;
+            document.getElementById('fin-pin-input').value = '';
+            document.getElementById('fin-lock-screen').style.display = 'none';
+            document.getElementById('fin-unlocked-content').style.display = 'block';
+            renderFinanceiro();
+            showToast("Espaço Financeiro desbloqueado!");
+        } else {
+            showToast("Senha incorreta!");
+            document.getElementById('fin-pin-input').value = '';
+            document.getElementById('fin-pin-input').focus();
+        }
+    }
+
+    function bloquearFinanceiro(notificar = true) {
+        financeiroDesbloqueado = false;
+        document.getElementById('fin-pin-input').value = '';
+        document.getElementById('fin-lock-screen').style.display = 'block';
+        document.getElementById('fin-unlocked-content').style.display = 'none';
+        if (notificar) showToast("Espaço Financeiro bloqueado.");
+    }
+
+    function alternarModalidadeFin() {
+        const mod = document.getElementById('fin-modalidade').value;
+        document.getElementById('fin-parcelas-box').style.display = mod === 'PARCELADO' ? 'grid' : 'none';
+        atualizarPreviewParcela();
+    }
+
+    function atualizarPreviewParcela() {
+        const total = parseFloat(document.getElementById('fin-valor-total').value) || 0;
+        const qtd = Math.max(1, parseInt(document.getElementById('fin-qtd-parcelas').value) || 1);
+        const valParcela = total / qtd;
+        document.getElementById('fin-preview-parcela').textContent = `${formatarMoeda(valParcela)} / mês`;
+    }
+
+    async function salvarSaldoInicial() {
+        const valor = parseFloat(document.getElementById('fin-input-saldo-inicial').value);
+        if (isNaN(valor)) {
+            showToast("Informe um valor válido para o saldo inicial.");
+            return;
+        }
+
+        const btn = document.getElementById('btn-salvar-saldo-inicial');
+        btn.disabled = true;
+
+        const agora = new Date();
+        const dataStr = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        financeiroData.saldoInicial = valor;
+        renderFinanceiro();
+
+        try {
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                pin: PIN_FINANCEIRO,
+                acao: "SALVAR_SALDO_INICIAL",
+                data: dataStr,
+                valor
+            });
+            showToast("Saldo inicial salvo na planilha!");
+        } catch (err) {
+            showToast("Falha de rede ao salvar saldo inicial.");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function registrarDespesa() {
+        const descricao = document.getElementById('fin-desc').value.trim();
+        const categoria = document.getElementById('fin-categoria').value;
+        const modalidade = document.getElementById('fin-modalidade').value;
+        const valorTotal = parseFloat(document.getElementById('fin-valor-total').value);
+        const obs = document.getElementById('fin-obs').value.trim();
+
+        if (!descricao || isNaN(valorTotal) || valorTotal <= 0) {
+            showToast("Preencha a descrição e o valor total da compra.");
+            return;
+        }
+
+        let totalParcelas = 1;
+        let parcelasPagas = 1;
+        let valorParcela = valorTotal;
+
+        if (modalidade === 'PARCELADO') {
+            totalParcelas = Math.max(2, parseInt(document.getElementById('fin-qtd-parcelas').value) || 2);
+            parcelasPagas = Math.min(totalParcelas, Math.max(0, parseInt(document.getElementById('fin-parcelas-pagas').value) || 0));
+            valorParcela = Number((valorTotal / totalParcelas).toFixed(2));
+        }
+
+        const btn = document.getElementById('btn-salvar-despesa');
+        btn.disabled = true;
+
+        const agora = new Date();
+        const dataStr = agora.toLocaleDateString('pt-BR');
+
+        const novaDespesa = {
+            id: Date.now(),
+            data: dataStr,
+            descricao,
+            categoria,
+            modalidade,
+            valorTotal: Number(valorTotal.toFixed(2)),
+            totalParcelas,
+            parcelasPagas,
+            valorParcela,
+            obs
+        };
+
+        financeiroData.despesas.unshift(novaDespesa);
+        renderFinanceiro();
+
+        document.getElementById('fin-desc').value = '';
+        document.getElementById('fin-valor-total').value = '';
+        document.getElementById('fin-obs').value = '';
+        document.getElementById('fin-parcelas-pagas').value = '0';
+        atualizarPreviewParcela();
+
+        try {
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                pin: PIN_FINANCEIRO,
+                acao: "NOVA_DESPESA",
+                ...novaDespesa
+            });
+            showToast("Compra / dívida registrada no caixa!");
+        } catch (err) {
+            showToast("Falha de rede ao registrar lançamento.");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function quitarProximaParcela(id) {
+        const item = financeiroData.despesas.find(d => String(d.id) === String(id));
+        if (!item || item.parcelasPagas >= item.totalParcelas) return;
+
+        item.parcelasPagas += 1;
+        renderFinanceiro();
+        showToast(`Parcela ${item.parcelasPagas}/${item.totalParcelas} de "${item.descricao}" marcada como paga!`);
+
+        try {
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                pin: PIN_FINANCEIRO,
+                acao: "PAGAR_PARCELA",
+                id,
+                parcelasPagas: item.parcelasPagas
+            });
+        } catch (err) {
+            showToast("Aviso: falha de rede ao atualizar parcela.");
+        }
+    }
+
+    async function excluirDespesa(id) {
+        const idx = financeiroData.despesas.findIndex(d => String(d.id) === String(id));
+        if (idx === -1) return;
+
+        financeiroData.despesas.splice(idx, 1);
+        renderFinanceiro();
+        showToast("Lançamento removido.");
+
+        try {
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                pin: PIN_FINANCEIRO,
+                acao: "EXCLUIR_DESPESA",
+                id
+            });
+        } catch (err) {
+            showToast("Aviso: falha de rede ao excluir na planilha.");
+        }
+    }
+
+    function renderFinanceiro() {
+        const saldoInicial = Number(financeiroData.saldoInicial) || 0;
+        document.getElementById('fin-input-saldo-inicial').value = saldoInicial;
+
+        // Soma TODAS as vendas (mesmo pagamento pendente), descontando apenas as taxas da plataforma
+        const receitaVendasSemTaxas = vendas.reduce((acc, v) => {
+            const liqPlataforma = (Number(v.total) || 0) - (Number(v.taxas) || 0);
+            return acc + liqPlataforma;
+        }, 0);
+
+        let totalJaPago = 0;
+        let totalFuturoAPagar = 0;
+
+        financeiroData.despesas.forEach(d => {
+            if (d.modalidade === 'A_VISTA') {
+                totalJaPago += Number(d.valorTotal) || 0;
+            } else {
+                const pagas = Number(d.parcelasPagas) || 0;
+                const totParc = Number(d.totalParcelas) || 1;
+                const valParc = Number(d.valorParcela) || 0;
+                const restantes = Math.max(0, totParc - pagas);
+
+                totalJaPago += pagas * valParc;
+                totalFuturoAPagar += restantes * valParc;
+            }
+        });
+
+        const saldoAtual = saldoInicial + receitaVendasSemTaxas - totalJaPago;
+        const saldoFuturo = saldoAtual - totalFuturoAPagar;
+
+        const elInicial = document.getElementById('fin-kpi-inicial');
+        elInicial.textContent = formatarMoeda(saldoInicial);
+        elInicial.style.color = saldoInicial >= 0 ? '#16a34a' : '#dc2626';
+
+        document.getElementById('fin-kpi-vendas').textContent = formatarMoeda(receitaVendasSemTaxas);
+        document.getElementById('fin-kpi-pagos').textContent = formatarMoeda(totalJaPago);
+
+        const elAtual = document.getElementById('fin-kpi-atual');
+        elAtual.textContent = formatarMoeda(saldoAtual);
+        elAtual.style.color = saldoAtual >= 0 ? '#16a34a' : '#dc2626';
+
+        const elFuturo = document.getElementById('fin-kpi-futuro');
+        elFuturo.textContent = formatarMoeda(saldoFuturo);
+        elFuturo.style.color = saldoFuturo >= 0 ? '#16a34a' : '#dc2626';
+        document.getElementById('fin-kpi-parcelas-rest').textContent = `Descontando ${formatarMoeda(totalFuturoAPagar)} a vencer`;
+
+        // Renderiza lista de compras/dívidas
+        const listaEl = document.getElementById('fin-lista-despesas');
+        listaEl.innerHTML = '';
+
+        if (financeiroData.despesas.length === 0) {
+            listaEl.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma compra de suprimento ou dívida cadastrada ainda.</p>`;
+        } else {
+            financeiroData.despesas.forEach(d => {
+                const isParcelado = d.modalidade === 'PARCELADO';
+                const restantes = isParcelado ? Math.max(0, d.totalParcelas - d.parcelasPagas) : 0;
+                const valorRestante = restantes * d.valorParcela;
+
+                let badgeMod = `<span class="badge badge-pag-liberado">À Vista (Quitado)</span>`;
+                let acoesHtml = `<button type="button" class="btn btn-sm btn-outline" onclick="excluirDespesa('${d.id}')" title="Excluir">✕</button>`;
+
+                if (isParcelado) {
+                    if (restantes > 0) {
+                        badgeMod = `<span class="badge badge-pendente">Parcelado ${d.parcelasPagas}/${d.totalParcelas}</span>`;
+                        acoesHtml = `
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <button type="button" class="btn btn-sm btn-success" onclick="quitarProximaParcela('${d.id}')">✓ Pagar Parcela (${d.parcelasPagas + 1}/${d.totalParcelas})</button>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="excluirDespesa('${d.id}')" title="Excluir">✕</button>
+                            </div>
+                        `;
+                    } else {
+                        badgeMod = `<span class="badge badge-pag-liberado">Parcelado Quitada (${d.totalParcelas}/${d.totalParcelas})</span>`;
+                    }
+                }
+
+                listaEl.innerHTML += `
+                    <div class="list-item">
+                        <div style="flex: 1; min-width: 240px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap;">
+                                <span class="badge badge-direto">${d.categoria}</span>
+                                <span class="item-title" style="margin:0;">${d.descricao}</span>
+                                ${badgeMod}
+                            </div>
+                            <div class="item-meta">
+                                Total: <strong>${formatarMoeda(d.valorTotal)}</strong>
+                                ${isParcelado ? ` • Parcela: <strong>${formatarMoeda(d.valorParcela)}/mês</strong> • Restante futuro: <strong style="color: ${valorRestante > 0 ? '#dc2626' : '#16a34a'};">${formatarMoeda(valorRestante)}</strong>` : ''}
+                            </div>
+                            <div class="item-meta" style="font-size: 0.78rem;">Registrado em: ${d.data}${d.obs ? ` • Obs: ${d.obs}` : ''}</div>
+                        </div>
+                        <div>${acoesHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        renderProjecaoFinanceira(saldoAtual, saldoFuturo, receitaVendasSemTaxas);
+    }
+
+    function renderProjecaoFinanceira(saldoAtual, saldoFuturo, receitaVendasSemTaxas) {
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+
+        let primeiraData = null;
+        vendas.forEach(v => {
+            const dt = parseDataVendaBr(v.data);
+            if (dt && (!primeiraData || dt < primeiraData)) {
+                primeiraData = dt;
+            }
+        });
+
+        let diasOperacao = 1;
+        if (primeiraData) {
+            primeiraData.setHours(0, 0, 0, 0);
+            diasOperacao = Math.max(1, Math.round((hoje - primeiraData) / (1000 * 60 * 60 * 24)) + 1);
+        }
+
+        const totalPedidos = vendas.length;
+        const pedidosPorDia = totalPedidos / diasOperacao;
+        const ticketLiquidoMedio = totalPedidos > 0 ? (receitaVendasSemTaxas / totalPedidos) : 0;
+        const entradaDiariaMedia = receitaVendasSemTaxas / diasOperacao;
+        const entradaMensalProjetada = entradaDiariaMedia * 30;
+
+        document.getElementById('proj-freq-vendas').textContent = `${pedidosPorDia.toFixed(2).replace('.', ',')} ped/dia`;
+        document.getElementById('proj-dias-analisados').textContent = totalPedidos > 0 
+            ? `${totalPedidos} pedido(s) em ${diasOperacao} dia(s)` 
+            : `Sem vendas registradas ainda`;
+        document.getElementById('proj-ticket-medio').textContent = formatarMoeda(ticketLiquidoMedio);
+        document.getElementById('proj-ritmo-dia').textContent = formatarMoeda(entradaDiariaMedia);
+        document.getElementById('proj-ritmo-mes').textContent = formatarMoeda(entradaMensalProjetada);
+
+        // Banner de Ponto de Equilíbrio (quando sai do negativo)
+        const bannerEl = document.getElementById('proj-breakeven-box');
+        if (saldoFuturo >= 0) {
+            bannerEl.className = "breakeven-banner positivo";
+            bannerEl.innerHTML = `✅ <strong>Caixa no Azul!</strong> Mesmo descontando todas as parcelas futuras, seu saldo já está positivo em <strong>${formatarMoeda(saldoFuturo)}</strong>.`;
+        } else if (entradaDiariaMedia <= 0) {
+            bannerEl.className = "breakeven-banner negativo";
+            bannerEl.innerHTML = `⚠️ <strong>Sem ritmo de vendas calculado:</strong> Registre vendas para projetar em quantos dias você quitará o saldo futuro de <strong>${formatarMoeda(saldoFuturo)}</strong>.`;
+        } else {
+            const faltaParaZerar = Math.abs(saldoFuturo);
+            const diasParaZerar = Math.ceil(faltaParaZerar / entradaDiariaMedia);
+            const dataAlvo = new Date();
+            dataAlvo.setDate(dataAlvo.getDate() + diasParaZerar);
+            const dataAlvoStr = dataAlvo.toLocaleDateString('pt-BR');
+
+            bannerEl.className = "breakeven-banner alerta";
+            bannerEl.innerHTML = `⏳ <strong>Projeção de Quitação Total (Ponto de Equilíbrio):</strong> Mantendo a média atual de <strong>${pedidosPorDia.toFixed(2).replace('.', ',')} pedidos/dia</strong> (${formatarMoeda(entradaDiariaMedia)}/dia s/ taxas), você cobre todo o saldo negativo + parcelas futuras em aproximadamente <strong>${diasParaZerar} dia(s)</strong> (por volta de <strong>${dataAlvoStr}</strong>).`;
+        }
+
+        // Simulação mês a mês (30, 60, 90, 180 dias) abatendo parcelas mensais que vencem em cada mês
+        const horizontes = [30, 60, 90, 180];
+        const gridHorizonte = document.getElementById('proj-cards-horizonte');
+        gridHorizonte.innerHTML = '';
+
+        horizontes.forEach(dias => {
+            const mesesDecorridos = Math.round(dias / 30);
+            const entradaAcumulada = entradaDiariaMedia * dias;
+
+            // Calcula quanto de parcelas vence nos próximos N meses
+            let parcelasVencidasNoPeriodo = 0;
+            financeiroData.despesas.forEach(d => {
+                if (d.modalidade === 'PARCELADO') {
+                    const restantes = Math.max(0, d.totalParcelas - d.parcelasPagas);
+                    const parcelasNoHorizonte = Math.min(restantes, mesesDecorridos);
+                    parcelasVencidasNoPeriodo += parcelasNoHorizonte * d.valorParcela;
+                }
+            });
+
+            const saldoNoDia = saldoAtual + entradaAcumulada - parcelasVencidasNoPeriodo;
+            const cor = saldoNoDia >= 0 ? '#16a34a' : '#dc2626';
+
+            gridHorizonte.innerHTML += `
+                <div class="proj-card">
+                    <div class="proj-card-header">Em ${dias} dias (${mesesDecorridos} mês${mesesDecorridos > 1 ? 'es' : ''})</div>
+                    <strong class="proj-val" style="color: ${cor};">${formatarMoeda(saldoNoDia)}</strong>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">
+                        +${formatarMoeda(entradaAcumulada)} vendas<br>
+                        -${formatarMoeda(parcelasVencidasNoPeriodo)} parcelas
+                    </span>
+                </div>
+            `;
+        });
+    }
+
+    // --- FUNÇÕES DE PRODUTOS E VENDAS ---
     function calcularPreviewMaterial() {
         const peso = parseFloat(document.getElementById('prod-peso').value) || 0;
         const custoKg = parseFloat(document.getElementById('prod-custo-kg').value) || 0;
