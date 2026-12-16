@@ -8,7 +8,7 @@
         :root {
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
-            --bg: #f8fafc;
+            --bg: #f4f7fb;
             --surface: #ffffff;
             --text: #0f172a;
             --text-muted: #64748b;
@@ -24,6 +24,24 @@
             --danger: #dc2626;
         }
 
+        /* Tonalidades sutis por página (aba) */
+        body.tema-vendas {
+            --bg: #f4f7fb;
+            --tab-active: #2563eb;
+        }
+        body.tema-produtos {
+            --bg: #f6f4fb;
+            --tab-active: #6d28d9;
+        }
+        body.tema-relatorio {
+            --bg: #f2f9f6;
+            --tab-active: #059669;
+        }
+        body.tema-financeiro {
+            --bg: #faf7f0;
+            --tab-active: #b45309;
+        }
+
         html, body {
             box-sizing: border-box;
             margin: 0;
@@ -31,6 +49,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             color: var(--text);
+            transition: background-color 0.25s ease;
         }
 
         body { padding: 16px; }
@@ -129,9 +148,10 @@
             cursor: pointer;
             border-radius: 8px;
             white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .tab-btn.active { background-color: var(--primary); color: white; }
+        .tab-btn.active { background-color: var(--tab-active, var(--primary)); color: white; }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -173,7 +193,7 @@
             background: #fff;
         }
 
-        input:focus, select:focus { outline: none; border-color: var(--primary); }
+        input:focus, select:focus { outline: none; border-color: var(--tab-active, var(--primary)); }
 
         .add-item-row { display: flex; gap: 8px; flex-wrap: wrap; }
         .add-item-row select { flex: 2; min-width: 160px; }
@@ -216,7 +236,7 @@
         }
 
         .btn {
-            background-color: var(--primary);
+            background-color: var(--tab-active, var(--primary));
             color: white;
             border: none;
             padding: 12px 20px;
@@ -230,7 +250,7 @@
             gap: 8px;
         }
 
-        .btn:hover { background-color: var(--primary-hover); }
+        .btn:hover { opacity: 0.92; }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-sm { padding: 7px 13px; font-size: 0.85rem; }
         .btn-info { background-color: #0284c7; }
@@ -646,7 +666,7 @@
         .filter-btn.active-ml { background: #eab308; color: #422006; border-color: #ca8a04; font-weight: 700; }
     </style>
 </head>
-<body>
+<body class="tema-vendas">
 
 <div id="login-screen" class="login-wrapper">
     <div class="login-card">
@@ -1326,6 +1346,7 @@
         localStorage.removeItem("villeart_auth");
         authData = null;
         financeiroDesbloqueado = false;
+        document.body.className = "tema-vendas";
         document.getElementById('login-user').value = "";
         document.getElementById('login-pass').value = "";
         document.getElementById('login-user').type = "password";
@@ -1344,6 +1365,9 @@
         if (tab !== 'financeiro' && financeiroDesbloqueado) {
             bloquearFinanceiro(false);
         }
+
+        // Atualiza a tonalidade da página conforme a aba selecionada
+        document.body.className = `tema-${tab}`;
 
         document.querySelectorAll('.tab-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.tab === tab);
@@ -2312,7 +2336,6 @@
 
     function filtrarVendas(filtro, btn) {
         filtroAtual = filtro;
-        document.querySelectorAll('#lista-vendas').forEach(() => {});
         btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         renderVendas();
