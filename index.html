@@ -295,6 +295,17 @@
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
         }
 
+        /* Card Hoje quando possui pedidos atrasados -> Vermelho Escuro */
+        .deadline-card.hoje.tem-atrasado {
+            background-color: #7f1d1d;
+            border-color: #450a0a;
+            color: #ffffff;
+        }
+        .deadline-card.hoje.tem-atrasado.active {
+            border-color: #fca5a5;
+            box-shadow: 0 0 0 3px rgba(127, 29, 29, 0.35);
+        }
+
         .deadline-card.amanha {
             background-color: #fff7ed;
             border-color: #fdba74;
@@ -322,7 +333,7 @@
             text-transform: uppercase;
             letter-spacing: 0.4px;
             margin-bottom: 8px;
-            opacity: 0.85;
+            opacity: 0.9;
         }
 
         .deadline-line {
@@ -335,13 +346,13 @@
             font-size: 0.85rem;
             margin: 3px 0;
             line-height: 1.35;
-            opacity: 0.92;
+            opacity: 0.95;
         }
 
         .deadline-divider {
             border: none;
             border-top: 1px solid currentColor;
-            opacity: 0.2;
+            opacity: 0.22;
             margin: 8px 0;
         }
 
@@ -349,7 +360,7 @@
             display: block;
             margin-top: 8px;
             font-size: 0.76rem;
-            opacity: 0.8;
+            opacity: 0.85;
         }
 
         .deadline-drawer {
@@ -381,6 +392,13 @@
             background: #fff;
             gap: 12px;
             flex-wrap: wrap;
+        }
+
+        /* Item da lista atrasado -> Destaque Vermelho Escuro */
+        .list-item.item-atrasado {
+            background-color: #fef2f2;
+            border: 2px solid #7f1d1d;
+            border-left: 6px solid #7f1d1d;
         }
 
         .item-info {
@@ -433,6 +451,7 @@
             font-size: 0.76rem;
             font-weight: 700;
         }
+        .prazo-atrasado-escuro { background: #7f1d1d; color: #ffffff; }
         .prazo-urgente { background: #fee2e2; color: #b91c1c; }
         .prazo-proximo { background: #ffedd5; color: #c2410c; }
         .prazo-normal { background: #f1f5f9; color: #475569; }
@@ -1175,6 +1194,13 @@
         return `${p[2]}/${p[1]}/${p[0]}`;
     }
 
+    function isPedidoAtrasado(venda) {
+        if (venda.status !== 'PENDENTE' && venda.status !== 'PRODUZIDO') return false;
+        const iso = normalizarDataIso(venda.prazoEnvio);
+        if (!iso) return false;
+        return iso < getDataIsoOffset(0);
+    }
+
     function obterClassePrazo(prazoValor, status) {
         const iso = normalizarDataIso(prazoValor);
         if (!iso || status === 'PAGAMENTO_PENDENTE' || status === 'PAGAMENTO_LIBERADO') {
@@ -1187,7 +1213,7 @@
         const dataPrazo = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
         const diffDias = Math.round((dataPrazo - hoje) / (1000 * 60 * 60 * 24));
 
-        if (diffDias < 0) return { classe: 'prazo-urgente', prefixo: '⚠ ATRASADO:' };
+        if (diffDias < 0) return { classe: 'prazo-atrasado-escuro', prefixo: '⚠ ATRASADO:' };
         if (diffDias === 0) return { classe: 'prazo-urgente', prefixo: '⚠ ENVIAR HOJE:' };
         if (diffDias === 1) return { classe: 'prazo-proximo', prefixo: '⏰ Enviar Amanhã:' };
         return { classe: 'prazo-normal', prefixo: 'Prazo Envio:' };
@@ -1569,7 +1595,6 @@
         const saldoInicial = Number(financeiroData.saldoInicial) || 0;
         document.getElementById('fin-input-saldo-inicial').value = saldoInicial;
 
-        // Soma TODAS as vendas: (ValorTotal - Taxas), SEM subtrair custo de produção
         const receitaVendasMenosTaxas = vendas.reduce((acc, v) => {
             const valorMenosTaxa = (Number(v.total) || 0) - (Number(v.taxas) || 0);
             return acc + valorMenosTaxa;
@@ -1611,9 +1636,6 @@
         elFuturo.style.color = saldoFuturo >= 0 ? '#16a34a' : '#dc2626';
         document.getElementById('fin-kpi-parcelas-rest').textContent = `Descontando ${formatarMoeda(totalFuturoAPagar)} a vencer`;
 
-        // Ordenação:
-        // 1º: Pagamentos a prazo em aberto (maior número de parcelas restantes -> menor)
-        // 2º: Pagamentos a prazo já quitados e à vista (do mais recente ao mais antigo)
         const despesasOrdenadas = financeiroData.despesas.slice().sort((a, b) => {
             const restA = a.modalidade === 'PARCELADO' ? Math.max(0, (Number(a.totalParcelas) || 1) - (Number(a.parcelasPagas) || 0)) : 0;
             const restB = b.modalidade === 'PARCELADO' ? Math.max(0, (Number(b.totalParcelas) || 1) - (Number(b.parcelasPagas) || 0)) : 0;
@@ -1625,7 +1647,7 @@
             if (!isPrazoAbertoA && isPrazoAbertoB) return 1;
 
             if (isPrazoAbertoA && isPrazoAbertoB) {
-                if (restB !== restA) return restB - restA; // Maior prazo restante primeiro
+                if (restB !== restA) return restB - restA;
                 const totA = Number(a.totalParcelas) || 1;
                 const totB = Number(b.totalParcelas) || 1;
                 if (totB !== totA) return totB - totA;
@@ -1729,7 +1751,6 @@
             return;
         }
 
-        // A partir de 14/12/2026: considera apenas vendas de 14/12/2026 em diante (Total - Taxas)
         const vendasPosInicio = vendas.filter(v => {
             const dt = parseDataVendaBr(v.data);
             return dt && dt >= DATA_INICIO_PROJECAO;
@@ -2116,12 +2137,29 @@
         }
     }
 
+    function filtrarPedidosPorBucketPrazo(dataIso) {
+        const hojeIso = getDataIsoOffset(0);
+        return vendas.filter(v => {
+            const prazo = normalizarDataIso(v.prazoEnvio);
+            if (!prazo) return false;
+            const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
+            if (!naoEnviado) return false;
+
+            // No card "Hoje", inclui tanto os de hoje quanto os atrasados (prazo < hoje)
+            if (dataIso === hojeIso) {
+                return prazo <= hojeIso;
+            }
+            return prazo === dataIso;
+        });
+    }
+
     function renderPrazosProximos() {
         const grid = document.getElementById('prazos-proximos-grid');
         if (!grid) return;
 
+        const hojeIso = getDataIsoOffset(0);
         const colunas = [
-            { offset: 0, titulo: "Hoje", css: "hoje", dataIso: getDataIsoOffset(0) },
+            { offset: 0, titulo: "Hoje", css: "hoje", dataIso: hojeIso },
             { offset: 1, titulo: "Amanhã", css: "amanha", dataIso: getDataIsoOffset(1) },
             { offset: 2, titulo: "Depois de Amanhã", css: "depois", dataIso: getDataIsoOffset(2) }
         ];
@@ -2129,21 +2167,23 @@
         grid.innerHTML = '';
 
         colunas.forEach(col => {
-            const pedidosDia = vendas.filter(v => {
-                const prazo = normalizarDataIso(v.prazoEnvio);
-                const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
-                return prazo === col.dataIso && naoEnviado;
-            });
+            const pedidosDia = filtrarPedidosPorBucketPrazo(col.dataIso);
+            const qtdAtrasados = col.offset === 0
+                ? pedidosDia.filter(v => normalizarDataIso(v.prazoEnvio) < hojeIso).length
+                : 0;
 
             const qtdNaoProduzidos = pedidosDia.filter(v => v.status === 'PENDENTE').length;
             const qtdNaoEnviados = pedidosDia.filter(v => v.status === 'PRODUZIDO').length;
             const ativoClass = dataPrazoSelecionada === col.dataIso ? 'active' : '';
+            const atrasadoClass = (col.offset === 0 && qtdAtrasados > 0) ? 'tem-atrasado' : '';
+            const tituloCard = (col.offset === 0 && qtdAtrasados > 0) ? 'Hoje + Atrasados' : col.titulo;
 
             grid.innerHTML += `
-                <button type="button" class="deadline-card ${col.css} ${ativoClass}" onclick="selecionarPrazoDia('${col.dataIso}', '${col.titulo}')">
-                    <span class="deadline-tag">${col.titulo}</span>
+                <button type="button" class="deadline-card ${col.css} ${atrasadoClass} ${ativoClass}" onclick="selecionarPrazoDia('${col.dataIso}')">
+                    <span class="deadline-tag">${tituloCard}</span>
                     <div class="deadline-line"><strong>Prazo:</strong> ${formatarPrazoBR(col.dataIso)}</div>
                     <div class="deadline-line"><strong>Nº de pedidos:</strong> ${pedidosDia.length}</div>
+                    ${qtdAtrasados > 0 ? `<div class="deadline-subline" style="font-weight:700;">⚠ Atrasados (passou da data): <strong>${qtdAtrasados}</strong></div>` : ''}
                     <hr class="deadline-divider">
                     <div class="deadline-subline">• Ainda não produzidos: <strong>${qtdNaoProduzidos}</strong></div>
                     <div class="deadline-subline">• Ainda não enviados: <strong>${qtdNaoEnviados}</strong></div>
@@ -2157,7 +2197,7 @@
         }
     }
 
-    function selecionarPrazoDia(dataIso, tituloDia) {
+    function selecionarPrazoDia(dataIso) {
         if (dataPrazoSelecionada === dataIso) {
             fecharDrawerPrazo();
             return;
@@ -2178,15 +2218,25 @@
         const tituloEl = document.getElementById('prazos-lista-titulo');
         const listaEl = document.getElementById('prazos-lista-itens');
 
-        const pedidosDia = vendas
-            .filter(v => {
-                const prazo = normalizarDataIso(v.prazoEnvio);
-                const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
-                return prazo === dataIso && naoEnviado;
-            })
-            .sort((a, b) => (ORDEM_STATUS[a.status] || 99) - (ORDEM_STATUS[b.status] || 99));
+        const hojeIso = getDataIsoOffset(0);
+        const pedidosDia = filtrarPedidosPorBucketPrazo(dataIso)
+            .sort((a, b) => {
+                // Atrasados sempre no topo
+                const atrA = isPedidoAtrasado(a) ? 0 : 1;
+                const atrB = isPedidoAtrasado(b) ? 0 : 1;
+                if (atrA !== atrB) return atrA - atrB;
 
-        tituloEl.textContent = `Pedidos para envio em ${formatarPrazoBR(dataIso)} (${pedidosDia.length})`;
+                const pA = normalizarDataIso(a.prazoEnvio) || '9999-12-31';
+                const pB = normalizarDataIso(b.prazoEnvio) || '9999-12-31';
+                if (pA !== pB) return pA.localeCompare(pB);
+
+                return (ORDEM_STATUS[a.status] || 99) - (ORDEM_STATUS[b.status] || 99);
+            });
+
+        tituloEl.textContent = dataIso === hojeIso
+            ? `Pedidos para envio Hoje + Atrasados (${pedidosDia.length})`
+            : `Pedidos para envio em ${formatarPrazoBR(dataIso)} (${pedidosDia.length})`;
+
         container.style.display = 'block';
         listaEl.innerHTML = '';
 
@@ -2196,6 +2246,7 @@
         }
 
         pedidosDia.forEach(v => {
+            const atrasado = isPedidoAtrasado(v);
             let badgeStatus = `<span class="badge badge-pendente">Pendente (Produzir)</span>`;
             let acaoHtml = `<button class="btn btn-sm btn-info" onclick="alterarStatusVenda('${v.id}', 'PRODUZIDO')">✓ Marcar Produzido</button>`;
 
@@ -2208,13 +2259,20 @@
             if (v.canal === 'Shopee') canalClass = 'badge-shopee';
             if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
 
+            const prazoIso = normalizarDataIso(v.prazoEnvio);
+            const infoPrazo = obterClassePrazo(prazoIso, v.status);
+            const prazoTagHtml = prazoIso
+                ? `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(prazoIso)}</span>`
+                : '';
+
             listaEl.innerHTML += `
-                <div class="list-item">
+                <div class="list-item ${atrasado ? 'item-atrasado' : ''}">
                     <div style="flex: 1; min-width: 240px;">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
                             <span class="badge ${canalClass}">${v.canal || 'Direto'}</span>
-                            <span class="item-title" style="margin:0;">${v.cliente}</span>
+                            <span class="item-title" style="margin:0; ${atrasado ? 'color: #7f1d1d;' : ''}">${v.cliente}</span>
                             ${badgeStatus}
+                            ${prazoTagHtml}
                         </div>
                         <div class="item-meta"><strong>Itens:</strong> ${v.itensTexto}</div>
                         ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
@@ -2240,6 +2298,11 @@
             .filter(v => filtroAtual === 'TODOS' || v.status === filtroAtual)
             .slice()
             .sort((a, b) => {
+                // Pedidos atrasados sem envio sempre vêm no topo
+                const atrA = isPedidoAtrasado(a) ? 0 : 1;
+                const atrB = isPedidoAtrasado(b) ? 0 : 1;
+                if (atrA !== atrB) return atrA - atrB;
+
                 const prioA = ORDEM_STATUS[a.status] || 99;
                 const prioB = ORDEM_STATUS[b.status] || 99;
                 if (prioA !== prioB) return prioA - prioB;
@@ -2259,6 +2322,7 @@
         }
 
         filtradas.forEach(v => {
+            const atrasado = isPedidoAtrasado(v);
             let badgeStatus = `<span class="badge badge-pendente">Pendente (Produzir)</span>`;
             let acaoHtml = `<button class="btn btn-sm btn-info" onclick="alterarStatusVenda('${v.id}', 'PRODUZIDO')">✓ Marcar Produzido</button>`;
 
@@ -2285,11 +2349,11 @@
             }
 
             lista.innerHTML += `
-                <div class="list-item">
+                <div class="list-item ${atrasado ? 'item-atrasado' : ''}">
                     <div style="flex: 1; min-width: 240px;">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
                             <span class="badge ${canalClass}">${v.canal || 'Direto'}</span>
-                            <span class="item-title" style="margin:0;">${v.cliente}</span>
+                            <span class="item-title" style="margin:0; ${atrasado ? 'color: #7f1d1d;' : ''}">${v.cliente}</span>
                             ${badgeStatus}
                             ${prazoHtml}
                         </div>
