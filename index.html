@@ -97,6 +97,40 @@
             padding: 4px;
         }
 
+        /* Campo de busca com lupa */
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-wrapper input {
+            padding-left: 38px;
+            padding-right: 36px;
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            padding: 4px 6px;
+            display: none;
+        }
+        .search-clear-btn:hover { color: var(--text); }
+
         header {
             display: flex;
             justify-content: space-between;
@@ -826,6 +860,11 @@
 
         <div class="card">
             <h2>Pedidos Registrados</h2>
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="busca-pedidos" placeholder="Buscar por cliente, nº do pedido, produto, canal ou observação..." oninput="aoDigitarBusca()">
+                <button type="button" id="btn-limpar-busca" class="search-clear-btn" onclick="limparBusca()" title="Limpar busca">✕</button>
+            </div>
             <div class="filters">
                 <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos (Por Prioridade)</button>
                 <button class="filter-btn" onclick="filtrarVendas('PENDENTE', this)">Pendentes (Produzir)</button>
@@ -1144,6 +1183,7 @@
     let financeiroData = { saldoInicial: 0, despesas: [] };
     let carrinhoAtual = [];
     let filtroAtual = 'TODOS';
+    let termoBuscaPedidos = '';
     let filtroCanalPrazo = 'TODOS';
     let dataPrazoSelecionada = null;
     let ultimoRelatorioLinhas = [];
@@ -2334,6 +2374,23 @@
         });
     }
 
+    function aoDigitarBusca() {
+        const input = document.getElementById('busca-pedidos');
+        const btnLimpar = document.getElementById('btn-limpar-busca');
+        termoBuscaPedidos = input.value.trim().toLowerCase();
+        btnLimpar.style.display = input.value.length > 0 ? 'block' : 'none';
+        renderVendas();
+    }
+
+    function limparBusca() {
+        const input = document.getElementById('busca-pedidos');
+        input.value = '';
+        termoBuscaPedidos = '';
+        document.getElementById('btn-limpar-busca').style.display = 'none';
+        input.focus();
+        renderVendas();
+    }
+
     function filtrarVendas(filtro, btn) {
         filtroAtual = filtro;
         btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -2347,6 +2404,19 @@
 
         const filtradas = vendas
             .filter(v => filtroAtual === 'TODOS' || v.status === filtroAtual)
+            .filter(v => {
+                if (!termoBuscaPedidos) return true;
+                const textoAlvo = [
+                    v.cliente,
+                    v.itensTexto,
+                    v.canal,
+                    v.obs,
+                    v.data,
+                    formatarPrazoBR(v.prazoEnvio),
+                    String(v.id)
+                ].filter(Boolean).join(' ').toLowerCase();
+                return textoAlvo.includes(termoBuscaPedidos);
+            })
             .slice()
             .sort((a, b) => {
                 const atrA = isPedidoAtrasado(a) ? 0 : 1;
@@ -2367,7 +2437,9 @@
             });
 
         if (filtradas.length === 0) {
-            lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma venda neste filtro.</p>`;
+            lista.innerHTML = termoBuscaPedidos
+                ? `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhum pedido encontrado para "<strong>${termoBuscaPedidos}</strong>".</p>`
+                : `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma venda neste filtro.</p>`;
             return;
         }
 
