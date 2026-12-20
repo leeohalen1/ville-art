@@ -97,12 +97,21 @@
             padding: 4px;
         }
 
-        /* Campo de busca com lupa */
+        /* Barra de busca + flags + dropdown Status em Pedidos Registrados */
+        .pedidos-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
         .search-wrapper {
             position: relative;
             display: flex;
             align-items: center;
-            margin-bottom: 12px;
+            flex: 1;
+            min-width: 240px;
         }
 
         .search-icon {
@@ -130,6 +139,68 @@
             display: none;
         }
         .search-clear-btn:hover { color: var(--text); }
+
+        .search-flags {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .search-flag-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .search-flag-label input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--tab-active, var(--primary));
+        }
+
+        .status-filter-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 10px;
+            white-space: nowrap;
+        }
+
+        .status-filter-wrapper label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .status-filter-wrapper select {
+            width: auto;
+            min-width: 175px;
+            padding: 6px 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+        }
 
         header {
             display: flex;
@@ -295,6 +366,33 @@
         .btn-success:hover { background-color: #15803d; }
         .btn-danger { background-color: var(--danger); }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+        .btn-icon {
+            padding: 7px 10px;
+            font-size: 0.88rem;
+            line-height: 1;
+        }
+
+        .order-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .edit-prazo-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .edit-prazo-box input[type="date"] {
+            width: auto;
+            padding: 5px 8px;
+            font-size: 0.85rem;
+        }
 
         .finance-box {
             background: var(--bg);
@@ -553,8 +651,15 @@
         }
 
         .kpi-card span { font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px; }
-        .kpi-card strong { font-size: 1.2rem; color: var(--text); }
+        .kpi-card strong { font-size: 1.15rem; color: var(--text); }
         .kpi-card small { display: block; font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; }
+
+        .pct-inline {
+            font-size: 0.82em;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
 
         .channel-summary-grid {
             display: grid;
@@ -584,7 +689,7 @@
         .channel-summary-stats {
             font-size: 0.85rem;
             color: var(--text-muted);
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
         .channel-summary-stats strong { color: var(--text); }
@@ -860,17 +965,32 @@
 
         <div class="card">
             <h2>Pedidos Registrados</h2>
-            <div class="search-wrapper">
-                <span class="search-icon">🔍</span>
-                <input type="text" id="busca-pedidos" placeholder="Buscar por cliente, nº do pedido, produto, canal ou observação..." oninput="aoDigitarBusca()">
-                <button type="button" id="btn-limpar-busca" class="search-clear-btn" onclick="limparBusca()" title="Limpar busca">✕</button>
-            </div>
-            <div class="filters">
-                <button class="filter-btn active" onclick="filtrarVendas('TODOS', this)">Todos (Por Prioridade)</button>
-                <button class="filter-btn" onclick="filtrarVendas('PENDENTE', this)">Pendentes (Produzir)</button>
-                <button class="filter-btn" onclick="filtrarVendas('PRODUZIDO', this)">Produzidos (Aguard. Envio)</button>
-                <button class="filter-btn" onclick="filtrarVendas('PAGAMENTO_PENDENTE', this)">Pagamento Pendente</button>
-                <button class="filter-btn" onclick="filtrarVendas('PAGAMENTO_LIBERADO', this)">Pagamento Liberado</button>
+            <div class="pedidos-toolbar">
+                <div class="search-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="busca-pedidos" placeholder="Buscar pedido ou item..." oninput="aoDigitarBusca()">
+                    <button type="button" id="btn-limpar-busca" class="search-clear-btn" onclick="limparBusca()" title="Limpar busca">✕</button>
+                </div>
+
+                <div class="search-flags" title="Escolha onde buscar">
+                    <label class="search-flag-label">
+                        <input type="checkbox" id="flag-busca-pedido" checked onchange="renderVendas()"> Pedido
+                    </label>
+                    <label class="search-flag-label">
+                        <input type="checkbox" id="flag-busca-itens" checked onchange="renderVendas()"> Itens
+                    </label>
+                </div>
+
+                <div class="status-filter-wrapper">
+                    <label for="filtro-status-select">Status</label>
+                    <select id="filtro-status-select" onchange="filtrarVendasPorSelect(this.value)">
+                        <option value="TODOS">Todos (Por Prioridade)</option>
+                        <option value="PENDENTE">Pendentes (Produzir)</option>
+                        <option value="PRODUZIDO">Produzidos (Aguard. Envio)</option>
+                        <option value="PAGAMENTO_PENDENTE">Pagamento Pendente</option>
+                        <option value="PAGAMENTO_LIBERADO">Pagamento Liberado</option>
+                    </select>
+                </div>
             </div>
             <div class="item-list" id="lista-vendas"></div>
         </div>
@@ -944,15 +1064,15 @@
                 </div>
                 <div class="kpi-card">
                     <span>Total Taxas</span>
-                    <strong id="kpi-taxas">R$ 0,00</strong>
+                    <strong id="kpi-taxas">R$ 0,00 <span class="pct-inline">(0%)</span></strong>
                 </div>
                 <div class="kpi-card">
                     <span>Custo Produção</span>
-                    <strong id="kpi-producao">R$ 0,00</strong>
+                    <strong id="kpi-producao">R$ 0,00 <span class="pct-inline">(0%)</span></strong>
                 </div>
                 <div class="kpi-card">
                     <span>Lucro Líquido</span>
-                    <strong id="kpi-lucro" style="color: #16a34a;">R$ 0,00</strong>
+                    <strong id="kpi-lucro" style="color: #16a34a;">R$ 0,00 <span class="pct-inline">(0%)</span></strong>
                 </div>
                 <div class="kpi-card">
                     <span>Filamento Gasto</span>
@@ -1186,6 +1306,7 @@
     let termoBuscaPedidos = '';
     let filtroCanalPrazo = 'TODOS';
     let dataPrazoSelecionada = null;
+    let pedidoEditandoPrazoId = null;
     let ultimoRelatorioLinhas = [];
     let ultimoRelatorioCanalLinhas = [];
 
@@ -1200,6 +1321,13 @@
         const num = Number(valor) || 0;
         const sinal = num < 0 ? "-" : "";
         return `${sinal}R$ ${Math.abs(num).toFixed(2).replace('.', ',')}`;
+    }
+
+    function formatarPct(parte, total) {
+        const base = Number(total) || 0;
+        if (base <= 0) return "0%";
+        const pct = ((Number(parte) || 0) / base) * 100;
+        return `${pct.toFixed(1).replace('.', ',')}%`;
     }
 
     function normalizarStatus(status) {
@@ -2211,6 +2339,78 @@
         }
     }
 
+    function abrirEdicaoPrazo(id) {
+        pedidoEditandoPrazoId = String(pedidoEditandoPrazoId) === String(id) ? null : String(id);
+        renderPrazosProximos();
+        renderVendas();
+    }
+
+    function cancelarEdicaoPrazo() {
+        pedidoEditandoPrazoId = null;
+        renderPrazosProximos();
+        renderVendas();
+    }
+
+    async function salvarNovoPrazo(id) {
+        const input = document.getElementById(`edit-prazo-input-${id}`);
+        if (!input) return;
+
+        const novaData = normalizarDataIso(input.value);
+        const venda = vendas.find(v => String(v.id) === String(id));
+        if (!venda) return;
+
+        venda.prazoEnvio = novaData;
+        pedidoEditandoPrazoId = null;
+        renderPrazosProximos();
+        renderVendas();
+        showToast(novaData
+            ? `Prazo de "${venda.cliente}" atualizado para ${formatarPrazoBR(novaData)}!`
+            : `Prazo de "${venda.cliente}" removido!`
+        );
+
+        try {
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                acao: "ATUALIZAR_PRAZO",
+                id,
+                prazoEnvio: novaData
+            });
+        } catch (e) {
+            showToast("Aviso: falha de rede ao atualizar prazo na planilha.");
+        }
+    }
+
+    async function excluirVenda(id) {
+        const idx = vendas.findIndex(v => String(v.id) === String(id));
+        if (idx === -1) return;
+
+        const venda = vendas[idx];
+        const confirmou = confirm(`Deseja realmente apagar o pedido "${venda.cliente}"?\n\nEssa ação remove o pedido cancelado da lista, dos relatórios e da planilha.`);
+        if (!confirmou) return;
+
+        vendas.splice(idx, 1);
+        if (String(pedidoEditandoPrazoId) === String(id)) {
+            pedidoEditandoPrazoId = null;
+        }
+        renderPrazosProximos();
+        renderVendas();
+        gerarRelatorio();
+        if (financeiroDesbloqueado) renderFinanceiro();
+        showToast(`Pedido "${venda.cliente}" apagado!`);
+
+        try {
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                acao: "EXCLUIR_VENDA",
+                id
+            });
+        } catch (e) {
+            showToast("Aviso: falha de rede ao apagar pedido na planilha.");
+        }
+    }
+
     function filtrarCanalPrazo(canal) {
         filtroCanalPrazo = canal;
 
@@ -2356,6 +2556,15 @@
                 ? `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(prazoIso)}</span>`
                 : '';
 
+            const editando = String(pedidoEditandoPrazoId) === String(v.id);
+            const editorHtml = editando ? `
+                <div class="edit-prazo-box">
+                    <input type="date" id="edit-prazo-input-${v.id}" value="${prazoIso}">
+                    <button type="button" class="btn btn-sm btn-success" onclick="salvarNovoPrazo('${v.id}')">Salvar</button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="cancelarEdicaoPrazo()">Cancelar</button>
+                </div>
+            ` : '';
+
             listaEl.innerHTML += `
                 <div class="list-item ${atrasado ? 'item-atrasado' : ''}">
                     <div style="flex: 1; min-width: 240px;">
@@ -2367,8 +2576,13 @@
                         </div>
                         <div class="item-meta"><strong>Itens:</strong> ${v.itensTexto}</div>
                         ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
+                        ${editorHtml}
                     </div>
-                    <div>${acaoHtml}</div>
+                    <div class="order-actions">
+                        ${acaoHtml}
+                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="abrirEdicaoPrazo('${v.id}')" title="Editar prazo de envio">📅</button>
+                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="excluirVenda('${v.id}')" title="Apagar pedido cancelado" style="color: var(--danger);">🗑</button>
+                    </div>
                 </div>
             `;
         });
@@ -2391,10 +2605,8 @@
         renderVendas();
     }
 
-    function filtrarVendas(filtro, btn) {
+    function filtrarVendasPorSelect(filtro) {
         filtroAtual = filtro;
-        btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         renderVendas();
     }
 
@@ -2402,19 +2614,31 @@
         const lista = document.getElementById('lista-vendas');
         lista.innerHTML = '';
 
+        const buscarEmPedido = document.getElementById('flag-busca-pedido')?.checked ?? true;
+        const buscarEmItens = document.getElementById('flag-busca-itens')?.checked ?? true;
+
         const filtradas = vendas
             .filter(v => filtroAtual === 'TODOS' || v.status === filtroAtual)
             .filter(v => {
                 if (!termoBuscaPedidos) return true;
-                const textoAlvo = [
-                    v.cliente,
-                    v.itensTexto,
-                    v.canal,
-                    v.obs,
-                    v.data,
-                    formatarPrazoBR(v.prazoEnvio),
-                    String(v.id)
-                ].filter(Boolean).join(' ').toLowerCase();
+                if (!buscarEmPedido && !buscarEmItens) return false;
+
+                const partes = [];
+                if (buscarEmPedido) {
+                    partes.push(
+                        v.cliente,
+                        v.canal,
+                        v.obs,
+                        v.data,
+                        formatarPrazoBR(v.prazoEnvio),
+                        String(v.id)
+                    );
+                }
+                if (buscarEmItens) {
+                    partes.push(v.itensTexto);
+                }
+
+                const textoAlvo = partes.filter(Boolean).join(' ').toLowerCase();
                 return textoAlvo.includes(termoBuscaPedidos);
             })
             .slice()
@@ -2437,9 +2661,13 @@
             });
 
         if (filtradas.length === 0) {
-            lista.innerHTML = termoBuscaPedidos
-                ? `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhum pedido encontrado para "<strong>${termoBuscaPedidos}</strong>".</p>`
-                : `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma venda neste filtro.</p>`;
+            if (termoBuscaPedidos && !buscarEmPedido && !buscarEmItens) {
+                lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Marque pelo menos uma opção de busca (<strong>Pedido</strong> ou <strong>Itens</strong>).</p>`;
+            } else {
+                lista.innerHTML = termoBuscaPedidos
+                    ? `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhum pedido encontrado para "<strong>${termoBuscaPedidos}</strong>".</p>`
+                    : `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma venda neste filtro.</p>`;
+            }
             return;
         }
 
@@ -2470,6 +2698,15 @@
                 prazoHtml = `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(prazoIso)}</span>`;
             }
 
+            const editando = String(pedidoEditandoPrazoId) === String(v.id);
+            const editorHtml = editando ? `
+                <div class="edit-prazo-box">
+                    <input type="date" id="edit-prazo-input-${v.id}" value="${prazoIso}">
+                    <button type="button" class="btn btn-sm btn-success" onclick="salvarNovoPrazo('${v.id}')">Salvar</button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="cancelarEdicaoPrazo()">Cancelar</button>
+                </div>
+            ` : '';
+
             lista.innerHTML += `
                 <div class="list-item ${atrasado ? 'item-atrasado' : ''}">
                     <div style="flex: 1; min-width: 240px;">
@@ -2488,8 +2725,13 @@
                         </div>
                         <div class="item-meta" style="font-size: 0.78rem;">Pedido em: ${v.data}</div>
                         ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
+                        ${editorHtml}
                     </div>
-                    <div>${acaoHtml}</div>
+                    <div class="order-actions">
+                        ${acaoHtml}
+                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="abrirEdicaoPrazo('${v.id}')" title="Editar prazo de envio">📅</button>
+                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="excluirVenda('${v.id}')" title="Apagar pedido cancelado" style="color: var(--danger);">🗑</button>
+                    </div>
                 </div>
             `;
         });
@@ -2546,15 +2788,15 @@
         const mapaProdutos = {};
         const mapaCanalProduto = {};
         const resumoCanais = {
-            "Shopee": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 },
-            "Mercado Livre": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 },
-            "Direto": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 }
+            "Shopee": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 },
+            "Mercado Livre": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 },
+            "Direto": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 }
         };
 
         vendasFiltradas.forEach(v => {
             const canal = v.canal || "Direto";
             if (!resumoCanais[canal]) {
-                resumoCanais[canal] = { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 };
+                resumoCanais[canal] = { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 };
             }
 
             totFaturado += Number(v.total) || 0;
@@ -2565,6 +2807,7 @@
             resumoCanais[canal].pedidos += 1;
             resumoCanais[canal].faturado += Number(v.total) || 0;
             resumoCanais[canal].taxas += Number(v.taxas) || 0;
+            resumoCanais[canal].producao += Number(v.custoMaterial) || 0;
             resumoCanais[canal].lucro += Number(v.lucro) || 0;
 
             const itens = Array.isArray(v.itens) && v.itens.length > 0 ? v.itens : [];
@@ -2607,9 +2850,9 @@
         });
 
         document.getElementById('kpi-faturado').textContent = `R$ ${totFaturado.toFixed(2)}`;
-        document.getElementById('kpi-taxas').textContent = `R$ ${totTaxas.toFixed(2)}`;
-        document.getElementById('kpi-producao').textContent = `R$ ${totProducao.toFixed(2)}`;
-        document.getElementById('kpi-lucro').textContent = `R$ ${totLucro.toFixed(2)}`;
+        document.getElementById('kpi-taxas').innerHTML = `R$ ${totTaxas.toFixed(2)} <span class="pct-inline">(${formatarPct(totTaxas, totFaturado)})</span>`;
+        document.getElementById('kpi-producao').innerHTML = `R$ ${totProducao.toFixed(2)} <span class="pct-inline">(${formatarPct(totProducao, totFaturado)})</span>`;
+        document.getElementById('kpi-lucro').innerHTML = `R$ ${totLucro.toFixed(2)} <span class="pct-inline">(${formatarPct(totLucro, totFaturado)})</span>`;
         document.getElementById('kpi-gramas').textContent = totGramas >= 1000 
             ? `${totGramas}g (${(totGramas/1000).toFixed(2)}kg)` 
             : `${totGramas}g`;
@@ -2623,7 +2866,7 @@
         ];
 
         ordemCanais.forEach(c => {
-            const dados = resumoCanais[c.nome] || { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, lucro: 0 };
+            const dados = resumoCanais[c.nome] || { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 };
             canaisGrid.innerHTML += `
                 <div class="channel-summary-card ${c.css}">
                     <div class="channel-summary-header">
@@ -2631,9 +2874,10 @@
                         <span style="font-size: 0.8rem; color: var(--text-muted);">${dados.pedidos} pedido(s) • ${dados.qtd} un.</span>
                     </div>
                     <div class="channel-summary-stats">
-                        Faturado: <strong>R$ ${dados.faturado.toFixed(2)}</strong><br>
-                        Taxas: <strong>R$ ${dados.taxas.toFixed(2)}</strong><br>
-                        Lucro Líquido: <strong style="color: ${dados.lucro >= 0 ? '#16a34a' : '#dc2626'};">R$ ${dados.lucro.toFixed(2)}</strong>
+                        Faturado: <strong>R$ ${dados.faturado.toFixed(2)}</strong> <span class="pct-inline">(${formatarPct(dados.faturado, totFaturado)})</span><br>
+                        Taxas: <strong>R$ ${dados.taxas.toFixed(2)}</strong> <span class="pct-inline">(${formatarPct(dados.taxas, dados.faturado)})</span><br>
+                        Custo Prod.: <strong>R$ ${dados.producao.toFixed(2)}</strong> <span class="pct-inline">(${formatarPct(dados.producao, dados.faturado)})</span><br>
+                        Lucro Líquido: <strong style="color: ${dados.lucro >= 0 ? '#16a34a' : '#dc2626'};">R$ ${dados.lucro.toFixed(2)}</strong> <span class="pct-inline">(${formatarPct(dados.lucro, dados.faturado)})</span>
                     </div>
                 </div>
             `;
