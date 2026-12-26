@@ -107,56 +107,6 @@
             flex-wrap: wrap;
         }
 
-        .prod-queue-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .prod-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.86rem;
-            font-weight: 700;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            color: var(--text);
-        }
-
-        .prod-chip.atrasado {
-            background: #7f1d1d;
-            border-color: #450a0a;
-            color: #ffffff;
-        }
-
-        .prod-chip.hoje {
-            background: #fef2f2;
-            border-color: #fca5a5;
-            color: #991b1b;
-        }
-
-        .prod-chip.amanha {
-            background: #fff7ed;
-            border-color: #fdba74;
-            color: #9a3412;
-        }
-
-        .prod-chip.futuro {
-            background: #eff6ff;
-            border-color: #93c5fd;
-            color: #1e40af;
-        }
-
-        .prod-chip small {
-            font-weight: 600;
-            opacity: 0.85;
-            font-size: 0.74rem;
-        }
-
         .prod-queue-details {
             margin-top: 14px;
             padding-top: 12px;
@@ -1000,7 +950,6 @@
                 </div>
                 <button type="button" class="btn btn-sm btn-outline" id="btn-toggle-fila-prod">Expandir ▾</button>
             </div>
-            <div class="prod-queue-chips" id="fila-prod-chips"></div>
             <div class="prod-queue-details" id="fila-prod-details"></div>
         </div>
 
@@ -1865,7 +1814,7 @@
         }
     }
 
-    // --- FILA DE PRODUÇÃO (RESUMO + EXPANSÃO POR MENOR PRAZO) ---
+    // --- FILA DE PRODUÇÃO (TODOS OS NÃO ENVIADOS, EXPANSÍVEL) ---
     function toggleFilaProducao() {
         filaProdExpandida = !filaProdExpandida;
         const details = document.getElementById('fila-prod-details');
@@ -1876,18 +1825,15 @@
 
     function renderFilaProducao() {
         const badgeEl = document.getElementById('fila-prod-total-badge');
-        const chipsEl = document.getElementById('fila-prod-chips');
         const detailsEl = document.getElementById('fila-prod-details');
-        if (!badgeEl || !chipsEl || !detailsEl) return;
+        if (!badgeEl || !detailsEl) return;
 
-        const pendentes = vendas.filter(v => v.status === 'PENDENTE');
+        // Inclui TODOS os pedidos que ainda não foram enviados (PENDENTE e PRODUZIDO)
+        const naoEnviados = vendas.filter(v => v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
         const mapa = {};
         let totalUnidades = 0;
 
-        const hojeIso = getDataIsoOffset(0);
-        const amanhaIso = getDataIsoOffset(1);
-
-        pendentes.forEach(v => {
+        naoEnviados.forEach(v => {
             const prazoIso = normalizarDataIso(v.prazoEnvio) || '9999-12-31';
             const itens = Array.isArray(v.itens) && v.itens.length > 0 ? v.itens : [];
 
@@ -1926,20 +1872,9 @@
         });
 
         if (lista.length === 0) {
-            chipsEl.innerHTML = `<span style="font-size: 0.88rem; color: var(--text-muted);">Nenhum produto pendente de produção. 🎉</span>`;
-            detailsEl.innerHTML = '';
+            detailsEl.innerHTML = `<span style="font-size: 0.88rem; color: var(--text-muted);">Nenhum produto pendente de envio. 🎉</span>`;
             return;
         }
-
-        chipsEl.innerHTML = lista.map(item => {
-            let cls = 'futuro';
-            if (item.menorPrazo < hojeIso) cls = 'atrasado';
-            else if (item.menorPrazo === hojeIso) cls = 'hoje';
-            else if (item.menorPrazo === amanhaIso) cls = 'amanha';
-
-            const prazoTxt = item.menorPrazo === '9999-12-31' ? 'S/ prazo' : formatarPrazoCurtoBR(item.menorPrazo);
-            return `<span class="prod-chip ${cls}">${item.qtd}x ${item.nome} <small>(${prazoTxt})</small></span>`;
-        }).join('');
 
         detailsEl.innerHTML = `
             <div class="table-wrapper" style="margin-bottom: 0;">
@@ -1947,7 +1882,7 @@
                     <thead>
                         <tr>
                             <th>Produto</th>
-                            <th>Total a Fazer</th>
+                            <th>Total a Enviar</th>
                             <th>Menor Prazo</th>
                             <th>Distribuição por Data</th>
                         </tr>
