@@ -334,10 +334,10 @@
             color: #a16207;
         }
 
-        .channel-option input:checked + .channel-box.direto {
-            border-color: var(--primary);
-            background: #eff6ff;
-            color: var(--primary);
+        .channel-option input:checked + .channel-box.tiktok {
+            border-color: #111827;
+            background: #f3f4f6;
+            color: #111827;
         }
 
         .btn {
@@ -515,6 +515,44 @@
             opacity: 0.85;
         }
 
+        .upcoming-summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .upcoming-summary-item {
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .upcoming-more-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .upcoming-more-chip {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .upcoming-more-chip.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+
         .deadline-drawer {
             margin-top: 16px;
             padding: 16px;
@@ -593,7 +631,7 @@
         .badge-pag-liberado { background-color: var(--success-bg); color: var(--success-text); }
         .badge-shopee { background: #ffedd5; color: #c2410c; }
         .badge-ml { background: #fef9c3; color: #854d0e; }
-        .badge-direto { background: #dbeafe; color: #1e40af; }
+        .badge-tiktok { background: #111827; color: #f9fafb; }
         .badge-danger { background: #fee2e2; color: #b91c1c; }
 
         .prazo-tag {
@@ -677,7 +715,7 @@
 
         .channel-summary-card.shopee { border-left: 4px solid #ee4d2d; background: #fffaf9; }
         .channel-summary-card.ml { border-left: 4px solid #eab308; background: #fefdf5; }
-        .channel-summary-card.direto { border-left: 4px solid var(--primary); background: #f8fbff; }
+        .channel-summary-card.tiktok { border-left: 4px solid #111827; background: #f8fafc; }
 
         .channel-summary-header {
             display: flex;
@@ -784,7 +822,7 @@
             box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
             transform: translateY(150%);
             transition: transform 0.3s ease;
-            z-index: 1000;
+            z-index: 1200;
             max-width: 340px;
             font-size: 0.9rem;
         }
@@ -803,6 +841,50 @@
         .filter-btn.active { background: var(--text); color: white; border-color: var(--text); }
         .filter-btn.active-shopee { background: #ee4d2d; color: white; border-color: #ee4d2d; }
         .filter-btn.active-ml { background: #eab308; color: #422006; border-color: #ca8a04; font-weight: 700; }
+        .filter-btn.active-tiktok { background: #111827; color: #ffffff; border-color: #111827; font-weight: 700; }
+
+        /* Modal de Edição Geral de Pedido */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1100;
+            overflow-y: auto;
+        }
+        .modal-overlay.show { display: flex; }
+
+        .modal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 720px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-header h2 { margin: 0; font-size: 1.15rem; }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 <body class="tema-vendas">
@@ -879,8 +961,8 @@
                         <div class="channel-box ml">✓ Mercado Livre</div>
                     </label>
                     <label class="channel-option">
-                        <input type="radio" name="venda-canal" value="Direto">
-                        <div class="channel-box direto">✓ Direto / Outro</div>
+                        <input type="radio" name="venda-canal" value="TikTok Shop">
+                        <div class="channel-box tiktok">✓ TikTok Shop</div>
                     </label>
                 </div>
             </div>
@@ -951,9 +1033,18 @@
                     <button type="button" class="filter-btn active" id="prazo-filtro-todos" onclick="filtrarCanalPrazo('TODOS')">Todos</button>
                     <button type="button" class="filter-btn" id="prazo-filtro-shopee" onclick="filtrarCanalPrazo('Shopee')">Shopee</button>
                     <button type="button" class="filter-btn" id="prazo-filtro-ml" onclick="filtrarCanalPrazo('Mercado Livre')">Mercado Livre</button>
+                    <button type="button" class="filter-btn" id="prazo-filtro-tiktok" onclick="filtrarCanalPrazo('TikTok Shop')">TikTok Shop</button>
                 </div>
             </div>
             <div class="deadline-grid" id="prazos-proximos-grid"></div>
+            <div class="deadline-drawer" id="proximas-datas-container" style="display: none;">
+                <div class="deadline-drawer-header">
+                    <strong id="proximas-datas-titulo" style="font-size: 0.95rem;">Próximas Datas</strong>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="fecharProximasDatas()">Fechar ✕</button>
+                </div>
+                <div class="deadline-grid" id="proximas-datas-cards"></div>
+                <div class="upcoming-more-list" id="proximas-datas-extras" style="display: none;"></div>
+            </div>
             <div class="deadline-drawer" id="prazos-lista-container" style="display: none;">
                 <div class="deadline-drawer-header">
                     <strong id="prazos-lista-titulo" style="font-size: 0.95rem;"></strong>
@@ -1080,7 +1171,7 @@
                 </div>
             </div>
 
-            <h3>Resumo por Canal (Shopee vs Mercado Livre vs Direto)</h3>
+            <h3>Resumo por Canal (Shopee vs Mercado Livre vs TikTok Shop)</h3>
             <div class="channel-summary-grid" id="resumo-canais-grid"></div>
 
             <h3>Detalhamento por Canal e Produto</h3>
@@ -1283,6 +1374,104 @@
     </div>
 </div>
 
+<!-- MODAL DE EDIÇÃO GERAL DO PEDIDO -->
+<div id="modal-editar-pedido" class="modal-overlay" onclick="fecharModalSeFundo(event)">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>✏️ Editar Pedido</h2>
+            <button type="button" class="btn btn-sm btn-outline" onclick="fecharModalEdicaoPedido()">Fechar ✕</button>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 14px;">
+            <label>Canal de Venda</label>
+            <div class="channel-group">
+                <label class="channel-option">
+                    <input type="radio" name="edit-canal" value="Shopee">
+                    <div class="channel-box shopee">✓ Shopee</div>
+                </label>
+                <label class="channel-option">
+                    <input type="radio" name="edit-canal" value="Mercado Livre">
+                    <div class="channel-box ml">✓ Mercado Livre</div>
+                </label>
+                <label class="channel-option">
+                    <input type="radio" name="edit-canal" value="TikTok Shop">
+                    <div class="channel-box tiktok">✓ TikTok Shop</div>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Cliente / Nº Pedido</label>
+                <input type="text" id="edit-cliente" placeholder="Ex: #2409 - João Silva">
+            </div>
+            <div class="form-group">
+                <label>Prazo de Envio</label>
+                <input type="date" id="edit-prazo">
+            </div>
+            <div class="form-group">
+                <label>Status do Pedido</label>
+                <select id="edit-status">
+                    <option value="PENDENTE">Pendente (Produzir)</option>
+                    <option value="PRODUZIDO">Produzido (Aguard. Envio)</option>
+                    <option value="PAGAMENTO_PENDENTE">Enviado (Pagamento Pendente)</option>
+                    <option value="PAGAMENTO_LIBERADO">Pagamento Liberado</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Adicionar Item ao Pedido | Preço Unit. (R$) | Qtd</label>
+            <div class="add-item-row">
+                <select id="edit-produto-select" onchange="atualizarPrecoDefaultEdicao()"></select>
+                <input type="number" id="edit-preco-unit" class="input-price" step="0.01" min="0" placeholder="R$ 0,00">
+                <input type="number" id="edit-qtd" class="input-qty" value="1" min="1">
+                <button type="button" class="btn btn-sm" onclick="addToEditCart()">+</button>
+            </div>
+        </div>
+
+        <div class="sale-cart" id="edit-cart-container">
+            <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">Itens do Pedido:</strong>
+            <div id="edit-cart-items"></div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Taxas Marketplace / Embalagem (R$)</label>
+                <input type="number" id="edit-taxas" value="0" step="0.01" min="0" oninput="atualizarResumoEdicao()">
+            </div>
+            <div class="form-group">
+                <label>Observações (opcional)</label>
+                <input type="text" id="edit-obs" placeholder="Ex: Pintura especial, enviar sexta">
+            </div>
+        </div>
+
+        <div class="finance-box" style="margin-bottom: 0;">
+            <div class="finance-item">
+                <span>Faturamento</span>
+                <strong id="edit-resumo-total">R$ 0,00</strong>
+            </div>
+            <div class="finance-item">
+                <span>Custo Filamento</span>
+                <strong id="edit-resumo-material">R$ 0,00</strong>
+            </div>
+            <div class="finance-item">
+                <span>Custo Total (+ Taxas)</span>
+                <strong id="edit-resumo-custo-total">R$ 0,00</strong>
+            </div>
+            <div class="finance-item">
+                <span>Lucro Líquido</span>
+                <strong id="edit-resumo-lucro" style="color: #16a34a;">R$ 0,00</strong>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="fecharModalEdicaoPedido()">Cancelar</button>
+            <button type="button" class="btn btn-success" id="btn-salvar-edicao" onclick="salvarEdicaoPedido()">Salvar Alterações</button>
+        </div>
+    </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -1302,11 +1491,13 @@
     let vendas = [];
     let financeiroData = { saldoInicial: 0, despesas: [] };
     let carrinhoAtual = [];
+    let carrinhoEdicao = [];
+    let pedidoEditandoId = null;
     let filtroAtual = 'TODOS';
     let termoBuscaPedidos = '';
     let filtroCanalPrazo = 'TODOS';
     let dataPrazoSelecionada = null;
-    let pedidoEditandoPrazoId = null;
+    let proximasDatasAberto = false;
     let ultimoRelatorioLinhas = [];
     let ultimoRelatorioCanalLinhas = [];
 
@@ -1316,6 +1507,19 @@
         'PAGAMENTO_PENDENTE': 3,
         'PAGAMENTO_LIBERADO': 4
     };
+
+    function normalizarCanal(canal) {
+        const c = String(canal || '').trim();
+        if (!c || c === 'Direto') return 'TikTok Shop';
+        return c;
+    }
+
+    function obterBadgeCanalClass(canal) {
+        const c = normalizarCanal(canal);
+        if (c === 'Shopee') return 'badge-shopee';
+        if (c === 'Mercado Livre') return 'badge-ml';
+        return 'badge-tiktok';
+    }
 
     function formatarMoeda(valor) {
         const num = Number(valor) || 0;
@@ -1390,6 +1594,13 @@
         if (!iso) return String(prazoValor || "");
         const p = iso.split("-");
         return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function formatarDataTracoBR(dataIso) {
+        const iso = normalizarDataIso(dataIso);
+        if (!iso) return "";
+        const p = iso.split("-");
+        return `${p[2]}-${p[1]}-${p[0]}`;
     }
 
     function isPedidoAtrasado(venda) {
@@ -1488,6 +1699,7 @@
             produtos = data.produtos || [];
             vendas = (data.vendas || []).map(v => ({
                 ...v,
+                canal: normalizarCanal(v.canal),
                 status: normalizarStatus(v.status),
                 prazoEnvio: normalizarDataIso(v.prazoEnvio)
             }));
@@ -1534,7 +1746,6 @@
             bloquearFinanceiro(false);
         }
 
-        // Atualiza a tonalidade da página conforme a aba selecionada
         document.body.className = `tema-${tab}`;
 
         document.querySelectorAll('.tab-btn').forEach(b => {
@@ -1572,6 +1783,7 @@
             produtos = data.produtos || [];
             vendas = (data.vendas || []).map(v => ({
                 ...v,
+                canal: normalizarCanal(v.canal),
                 status: normalizarStatus(v.status),
                 prazoEnvio: normalizarDataIso(v.prazoEnvio)
             }));
@@ -1890,7 +2102,7 @@
                     <div class="list-item">
                         <div style="flex: 1; min-width: 240px;">
                             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap;">
-                                <span class="badge badge-direto">${d.categoria}</span>
+                                <span class="badge badge-tiktok">${d.categoria}</span>
                                 <span class="item-title" style="margin:0;">${d.descricao}</span>
                                 ${badgeMod}
                             </div>
@@ -2042,11 +2254,24 @@
         }
     }
 
+    function atualizarPrecoDefaultEdicao() {
+        const prodId = String(document.getElementById('edit-produto-select').value);
+        const produto = produtos.find(p => String(p.id) === prodId);
+        const precoInput = document.getElementById('edit-preco-unit');
+        if (produto) {
+            precoInput.value = Number(produto.preco).toFixed(2);
+        } else {
+            precoInput.value = "";
+        }
+    }
+
     function renderProdutos() {
         const lista = document.getElementById('lista-produtos');
         const select = document.getElementById('venda-produto-select');
+        const editSelect = document.getElementById('edit-produto-select');
         lista.innerHTML = '';
         select.innerHTML = '';
+        if (editSelect) editSelect.innerHTML = '';
 
         if (produtos.length === 0) {
             lista.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhum produto cadastrado ainda.</p>`;
@@ -2055,10 +2280,18 @@
         }
 
         produtos.forEach(p => {
+            const label = `${p.nome} — Base R$ ${Number(p.preco).toFixed(2)} (${p.pesoGramas}g)`;
             const opt = document.createElement('option');
             opt.value = p.id;
-            opt.textContent = `${p.nome} — Base R$ ${Number(p.preco).toFixed(2)} (${p.pesoGramas}g)`;
+            opt.textContent = label;
             select.appendChild(opt);
+
+            if (editSelect) {
+                const optEdit = document.createElement('option');
+                optEdit.value = p.id;
+                optEdit.textContent = label;
+                editSelect.appendChild(optEdit);
+            }
 
             const imgHtml = p.foto 
                 ? `<img src="${p.foto}" class="item-thumb" alt="${p.nome}">`
@@ -2082,6 +2315,7 @@
         });
 
         atualizarPrecoDefaultVenda();
+        atualizarPrecoDefaultEdicao();
     }
 
     async function cadastrarProduto() {
@@ -2311,6 +2545,199 @@
         showToast("Venda salva e notificação disparada!");
     }
 
+    // --- EDIÇÃO GERAL DE PEDIDO (MODAL) ---
+    function abrirModalEdicaoPedido(id) {
+        const venda = vendas.find(v => String(v.id) === String(id));
+        if (!venda) return;
+
+        pedidoEditandoId = venda.id;
+        const canalNorm = normalizarCanal(venda.canal);
+        document.querySelectorAll('input[name="edit-canal"]').forEach(r => {
+            r.checked = (r.value === canalNorm);
+        });
+
+        document.getElementById('edit-cliente').value = venda.cliente || '';
+        document.getElementById('edit-prazo').value = normalizarDataIso(venda.prazoEnvio);
+        document.getElementById('edit-status').value = normalizarStatus(venda.status);
+        document.getElementById('edit-taxas').value = Number(venda.taxas) || 0;
+        document.getElementById('edit-obs').value = venda.obs || '';
+        document.getElementById('edit-qtd').value = '1';
+
+        carrinhoEdicao = Array.isArray(venda.itens)
+            ? venda.itens.map(i => ({ ...i, preco: Number(i.preco) || 0, qtd: Number(i.qtd) || 1, pesoGramas: Number(i.pesoGramas) || 0, custoMaterial: Number(i.custoMaterial) || 0 }))
+            : [];
+
+        atualizarPrecoDefaultEdicao();
+        renderEditCart();
+        document.getElementById('modal-editar-pedido').classList.add('show');
+    }
+
+    function fecharModalEdicaoPedido() {
+        pedidoEditandoId = null;
+        carrinhoEdicao = [];
+        document.getElementById('modal-editar-pedido').classList.remove('show');
+    }
+
+    function fecharModalSeFundo(e) {
+        if (e.target.id === 'modal-editar-pedido') {
+            fecharModalEdicaoPedido();
+        }
+    }
+
+    function addToEditCart() {
+        const prodId = String(document.getElementById('edit-produto-select').value);
+        const qtd = parseInt(document.getElementById('edit-qtd').value) || 1;
+        const precoDigitado = parseFloat(document.getElementById('edit-preco-unit').value);
+        const produto = produtos.find(p => String(p.id) === prodId);
+
+        if (!produto || qtd < 1) return;
+
+        const precoFinal = !isNaN(precoDigitado) && precoDigitado >= 0 ? precoDigitado : Number(produto.preco);
+        const existente = carrinhoEdicao.find(item => String(item.id) === prodId && Number(item.preco) === precoFinal);
+        if (existente) {
+            existente.qtd += qtd;
+        } else {
+            carrinhoEdicao.push({
+                id: produto.id,
+                nome: produto.nome,
+                preco: precoFinal,
+                pesoGramas: Number(produto.pesoGramas) || 0,
+                custoMaterial: Number(produto.custoMaterial) || 0,
+                qtd
+            });
+        }
+
+        document.getElementById('edit-qtd').value = '1';
+        atualizarPrecoDefaultEdicao();
+        renderEditCart();
+    }
+
+    function atualizarPrecoItemEdicao(idx, novoValor) {
+        const val = parseFloat(novoValor);
+        if (!isNaN(val) && val >= 0) {
+            carrinhoEdicao[idx].preco = val;
+            const subEl = document.getElementById(`edit-cart-sub-${idx}`);
+            if (subEl) {
+                subEl.textContent = `R$ ${(val * carrinhoEdicao[idx].qtd).toFixed(2)}`;
+            }
+            atualizarResumoEdicao();
+        }
+    }
+
+    function removeFromEditCart(idx) {
+        carrinhoEdicao.splice(idx, 1);
+        renderEditCart();
+    }
+
+    function renderEditCart() {
+        const itemsDiv = document.getElementById('edit-cart-items');
+        itemsDiv.innerHTML = '';
+
+        if (carrinhoEdicao.length === 0) {
+            itemsDiv.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; margin: 4px 0;">Nenhum item no pedido. Adicione pelo menos 1 item acima.</p>`;
+            atualizarResumoEdicao();
+            return;
+        }
+
+        carrinhoEdicao.forEach((item, idx) => {
+            const sub = item.preco * item.qtd;
+            const pesoTotal = item.pesoGramas * item.qtd;
+            itemsDiv.innerHTML += `
+                <div class="cart-row">
+                    <span><strong>${item.qtd}x</strong> ${item.nome} <small style="color:var(--text-muted)">(${pesoTotal}g)</small></span>
+                    <div class="cart-controls">
+                        <label style="font-size:0.78rem; color:var(--text-muted); margin:0;">Unit. R$</label>
+                        <input type="number" class="cart-price-input" step="0.01" min="0" value="${Number(item.preco).toFixed(2)}" oninput="atualizarPrecoItemEdicao(${idx}, this.value)">
+                        <strong id="edit-cart-sub-${idx}" style="min-width: 78px; text-align: right;">R$ ${sub.toFixed(2)}</strong>
+                        <button type="button" onclick="removeFromEditCart(${idx})" style="color:red; border:none; background:none; cursor:pointer; font-weight:bold; font-size:1rem;">✕</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        atualizarResumoEdicao();
+    }
+
+    function atualizarResumoEdicao() {
+        const totalVenda = carrinhoEdicao.reduce((acc, i) => acc + (i.preco * i.qtd), 0);
+        const custoMaterial = carrinhoEdicao.reduce((acc, i) => acc + (i.custoMaterial * i.qtd), 0);
+        const taxas = parseFloat(document.getElementById('edit-taxas').value) || 0;
+        const custoTotal = custoMaterial + taxas;
+        const lucro = totalVenda - custoTotal;
+
+        document.getElementById('edit-resumo-total').textContent = `R$ ${totalVenda.toFixed(2)}`;
+        document.getElementById('edit-resumo-material').textContent = `R$ ${custoMaterial.toFixed(2)}`;
+        document.getElementById('edit-resumo-custo-total').textContent = `R$ ${custoTotal.toFixed(2)}`;
+
+        const lucroEl = document.getElementById('edit-resumo-lucro');
+        lucroEl.textContent = `R$ ${lucro.toFixed(2)}`;
+        lucroEl.style.color = lucro >= 0 ? '#16a34a' : '#dc2626';
+
+        return { totalVenda, custoMaterial, taxas, custoTotal, lucro };
+    }
+
+    async function salvarEdicaoPedido() {
+        const venda = vendas.find(v => String(v.id) === String(pedidoEditandoId));
+        if (!venda) return;
+
+        const cliente = document.getElementById('edit-cliente').value.trim();
+        const canalRadio = document.querySelector('input[name="edit-canal"]:checked');
+        const canal = canalRadio ? canalRadio.value : 'Shopee';
+        const prazoEnvio = normalizarDataIso(document.getElementById('edit-prazo').value);
+        const status = document.getElementById('edit-status').value;
+        const obs = document.getElementById('edit-obs').value.trim();
+
+        if (!cliente || carrinhoEdicao.length === 0) {
+            showToast("Informe o cliente/pedido e mantenha pelo menos 1 item.");
+            return;
+        }
+
+        const btn = document.getElementById('btn-salvar-edicao');
+        btn.disabled = true;
+
+        const fin = atualizarResumoEdicao();
+        const itensTexto = carrinhoEdicao.map(i => `${i.qtd}x ${i.nome}`).join(', ');
+
+        const atualizado = {
+            ...venda,
+            canal,
+            cliente,
+            prazoEnvio,
+            status,
+            obs,
+            itensTexto,
+            total: Number(fin.totalVenda.toFixed(2)),
+            custoMaterial: Number(fin.custoMaterial.toFixed(2)),
+            taxas: Number(fin.taxas.toFixed(2)),
+            custoTotal: Number(fin.custoTotal.toFixed(2)),
+            lucro: Number(fin.lucro.toFixed(2)),
+            itens: carrinhoEdicao.map(i => ({ ...i }))
+        };
+
+        const idx = vendas.findIndex(v => String(v.id) === String(pedidoEditandoId));
+        if (idx !== -1) vendas[idx] = atualizado;
+
+        fecharModalEdicaoPedido();
+        renderPrazosProximos();
+        renderVendas();
+        gerarRelatorio();
+        if (financeiroDesbloqueado) renderFinanceiro();
+        showToast(`Pedido "${cliente}" atualizado com sucesso!`);
+
+        try {
+            await enviarParaGoogle({
+                user: authData.user,
+                pass: authData.pass,
+                acao: "EDITAR_VENDA",
+                ...atualizado
+            });
+        } catch (err) {
+            showToast("Aviso: falha de rede ao salvar edição na planilha.");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
     async function alterarStatusVenda(id, novoStatus) {
         const venda = vendas.find(v => String(v.id) === String(id));
         if (!venda) return;
@@ -2339,48 +2766,6 @@
         }
     }
 
-    function abrirEdicaoPrazo(id) {
-        pedidoEditandoPrazoId = String(pedidoEditandoPrazoId) === String(id) ? null : String(id);
-        renderPrazosProximos();
-        renderVendas();
-    }
-
-    function cancelarEdicaoPrazo() {
-        pedidoEditandoPrazoId = null;
-        renderPrazosProximos();
-        renderVendas();
-    }
-
-    async function salvarNovoPrazo(id) {
-        const input = document.getElementById(`edit-prazo-input-${id}`);
-        if (!input) return;
-
-        const novaData = normalizarDataIso(input.value);
-        const venda = vendas.find(v => String(v.id) === String(id));
-        if (!venda) return;
-
-        venda.prazoEnvio = novaData;
-        pedidoEditandoPrazoId = null;
-        renderPrazosProximos();
-        renderVendas();
-        showToast(novaData
-            ? `Prazo de "${venda.cliente}" atualizado para ${formatarPrazoBR(novaData)}!`
-            : `Prazo de "${venda.cliente}" removido!`
-        );
-
-        try {
-            await enviarParaGoogle({
-                user: authData.user,
-                pass: authData.pass,
-                acao: "ATUALIZAR_PRAZO",
-                id,
-                prazoEnvio: novaData
-            });
-        } catch (e) {
-            showToast("Aviso: falha de rede ao atualizar prazo na planilha.");
-        }
-    }
-
     async function excluirVenda(id) {
         const idx = vendas.findIndex(v => String(v.id) === String(id));
         if (idx === -1) return;
@@ -2390,9 +2775,6 @@
         if (!confirmou) return;
 
         vendas.splice(idx, 1);
-        if (String(pedidoEditandoPrazoId) === String(id)) {
-            pedidoEditandoPrazoId = null;
-        }
         renderPrazosProximos();
         renderVendas();
         gerarRelatorio();
@@ -2417,10 +2799,12 @@
         const btnTodos = document.getElementById('prazo-filtro-todos');
         const btnShopee = document.getElementById('prazo-filtro-shopee');
         const btnML = document.getElementById('prazo-filtro-ml');
+        const btnTiktok = document.getElementById('prazo-filtro-tiktok');
 
         btnTodos.className = 'filter-btn' + (canal === 'TODOS' ? ' active' : '');
         btnShopee.className = 'filter-btn' + (canal === 'Shopee' ? ' active-shopee' : '');
         btnML.className = 'filter-btn' + (canal === 'Mercado Livre' ? ' active-ml' : '');
+        btnTiktok.className = 'filter-btn' + (canal === 'TikTok Shop' ? ' active-tiktok' : '');
 
         renderPrazosProximos();
     }
@@ -2433,7 +2817,7 @@
             const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
             if (!naoEnviado) return false;
 
-            if (filtroCanalPrazo !== 'TODOS' && (v.canal || 'Direto') !== filtroCanalPrazo) {
+            if (filtroCanalPrazo !== 'TODOS' && normalizarCanal(v.canal) !== filtroCanalPrazo) {
                 return false;
             }
 
@@ -2444,20 +2828,112 @@
         });
     }
 
+    function obterGruposFuturosPrazo() {
+        const limiteFuturoIso = getDataIsoOffset(2);
+        const mapa = {};
+
+        vendas.forEach(v => {
+            const prazo = normalizarDataIso(v.prazoEnvio);
+            if (!prazo || prazo < limiteFuturoIso) return;
+            const naoEnviado = (v.status === 'PENDENTE' || v.status === 'PRODUZIDO');
+            if (!naoEnviado) return;
+            if (filtroCanalPrazo !== 'TODOS' && normalizarCanal(v.canal) !== filtroCanalPrazo) return;
+
+            if (!mapa[prazo]) mapa[prazo] = [];
+            mapa[prazo].push(v);
+        });
+
+        return Object.keys(mapa)
+            .sort()
+            .map(dataIso => ({
+                dataIso,
+                pedidos: mapa[dataIso],
+                naoProduzidos: mapa[dataIso].filter(v => v.status === 'PENDENTE').length,
+                naoEnviados: mapa[dataIso].filter(v => v.status === 'PRODUZIDO').length
+            }));
+    }
+
+    function toggleProximasDatas() {
+        proximasDatasAberto = !proximasDatasAberto;
+        if (!proximasDatasAberto) {
+            const c = document.getElementById('proximas-datas-container');
+            if (c) c.style.display = 'none';
+        }
+        renderPrazosProximos();
+    }
+
+    function fecharProximasDatas() {
+        proximasDatasAberto = false;
+        const c = document.getElementById('proximas-datas-container');
+        if (c) c.style.display = 'none';
+        renderPrazosProximos();
+    }
+
+    function renderProximasDatasExpandidas() {
+        const container = document.getElementById('proximas-datas-container');
+        const cardsEl = document.getElementById('proximas-datas-cards');
+        const extrasEl = document.getElementById('proximas-datas-extras');
+        const tituloEl = document.getElementById('proximas-datas-titulo');
+        if (!container || !cardsEl || !extrasEl) return;
+
+        const grupos = obterGruposFuturosPrazo();
+        if (!proximasDatasAberto || grupos.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+
+        const sufixoCanal = filtroCanalPrazo !== 'TODOS' ? ` • ${filtroCanalPrazo}` : '';
+        tituloEl.textContent = `Próximas Datas${sufixoCanal} (${grupos.length})`;
+        container.style.display = 'block';
+
+        const primeiros = grupos.slice(0, 3);
+        const restantes = grupos.slice(3);
+
+        cardsEl.innerHTML = '';
+        primeiros.forEach(g => {
+            const ativoClass = dataPrazoSelecionada === g.dataIso ? 'active' : '';
+            cardsEl.innerHTML += `
+                <button type="button" class="deadline-card depois ${ativoClass}" onclick="selecionarPrazoDia('${g.dataIso}')">
+                    <span class="deadline-tag">Envio${sufixoCanal}</span>
+                    <div class="deadline-line"><strong>Prazo:</strong> ${formatarPrazoBR(g.dataIso)}</div>
+                    <div class="deadline-line"><strong>Nº de pedidos:</strong> ${g.pedidos.length}</div>
+                    <hr class="deadline-divider">
+                    <div class="deadline-subline">• Ainda não produzidos: <strong>${g.naoProduzidos}</strong></div>
+                    <div class="deadline-subline">• Ainda não enviados: <strong>${g.naoEnviados}</strong></div>
+                    <span class="deadline-hint">Clique para ver pedidos ▾</span>
+                </button>
+            `;
+        });
+
+        if (restantes.length > 0) {
+            extrasEl.style.display = 'flex';
+            extrasEl.innerHTML = restantes.map(g => {
+                const ativo = dataPrazoSelecionada === g.dataIso ? 'active' : '';
+                const labelPedido = g.pedidos.length === 1 ? 'PEDIDO' : 'PEDIDOS';
+                return `<button type="button" class="upcoming-more-chip ${ativo}" onclick="selecionarPrazoDia('${g.dataIso}')">${formatarDataTracoBR(g.dataIso)} - ${g.pedidos.length} ${labelPedido}</button>`;
+            }).join('');
+        } else {
+            extrasEl.style.display = 'none';
+            extrasEl.innerHTML = '';
+        }
+    }
+
     function renderPrazosProximos() {
         const grid = document.getElementById('prazos-proximos-grid');
         if (!grid) return;
 
         const hojeIso = getDataIsoOffset(0);
-        const colunas = [
-            { offset: 0, titulo: "Hoje", css: "hoje", dataIso: hojeIso },
-            { offset: 1, titulo: "Amanhã", css: "amanha", dataIso: getDataIsoOffset(1) },
-            { offset: 2, titulo: "Depois de Amanhã", css: "depois", dataIso: getDataIsoOffset(2) }
-        ];
+        const amanhaIso = getDataIsoOffset(1);
+        const gruposFuturos = obterGruposFuturosPrazo();
+        const sufixoCanal = filtroCanalPrazo !== 'TODOS' ? ` • ${filtroCanalPrazo}` : '';
 
         grid.innerHTML = '';
 
-        colunas.forEach(col => {
+        // Card 1: Hoje + Atrasados | Card 2: Amanhã
+        [
+            { offset: 0, titulo: "Hoje", css: "hoje", dataIso: hojeIso },
+            { offset: 1, titulo: "Amanhã", css: "amanha", dataIso: amanhaIso }
+        ].forEach(col => {
             const pedidosDia = filtrarPedidosPorBucketPrazo(col.dataIso);
             const qtdAtrasados = col.offset === 0
                 ? pedidosDia.filter(v => normalizarDataIso(v.prazoEnvio) < hojeIso).length
@@ -2471,7 +2947,7 @@
 
             grid.innerHTML += `
                 <button type="button" class="deadline-card ${col.css} ${atrasadoClass} ${ativoClass}" onclick="selecionarPrazoDia('${col.dataIso}')">
-                    <span class="deadline-tag">${tituloCard}${filtroCanalPrazo !== 'TODOS' ? ` • ${filtroCanalPrazo}` : ''}</span>
+                    <span class="deadline-tag">${tituloCard}${sufixoCanal}</span>
                     <div class="deadline-line"><strong>Prazo:</strong> ${formatarPrazoBR(col.dataIso)}</div>
                     <div class="deadline-line"><strong>Nº de pedidos:</strong> ${pedidosDia.length}</div>
                     ${qtdAtrasados > 0 ? `<div class="deadline-subline" style="font-weight:700;">⚠ Atrasados (passou da data): <strong>${qtdAtrasados}</strong></div>` : ''}
@@ -2482,6 +2958,29 @@
                 </button>
             `;
         });
+
+        // Card 3: Próximas Datas (Resumo compacto)
+        const totalFuturos = gruposFuturos.reduce((acc, g) => acc + g.pedidos.length, 0);
+        const linhasResumo = gruposFuturos.length > 0
+            ? `<div class="upcoming-summary-list">
+                ${gruposFuturos.map(g => {
+                    const labelPedido = g.pedidos.length === 1 ? 'PEDIDO' : 'PEDIDOS';
+                    return `<div class="upcoming-summary-item">${formatarDataTracoBR(g.dataIso)} - ${g.pedidos.length} ${labelPedido}</div>`;
+                }).join('')}
+               </div>`
+            : `<div class="deadline-subline">Nenhum envio futuro pendente.</div>`;
+
+        grid.innerHTML += `
+            <button type="button" class="deadline-card depois ${proximasDatasAberto ? 'active' : ''}" onclick="toggleProximasDatas()">
+                <span class="deadline-tag">Próximas Datas${sufixoCanal}</span>
+                <div class="deadline-line"><strong>Total futuro:</strong> ${totalFuturos}</div>
+                <hr class="deadline-divider">
+                ${linhasResumo}
+                <span class="deadline-hint">${gruposFuturos.length > 0 ? (proximasDatasAberto ? 'Clique para recolher ▴' : 'Clique para expandir datas ▾') : 'Sem datas futuras'}</span>
+            </button>
+        `;
+
+        renderProximasDatasExpandidas();
 
         if (dataPrazoSelecionada) {
             renderDrawerPrazo(dataPrazoSelecionada);
@@ -2546,9 +3045,8 @@
                 acaoHtml = `<button class="btn btn-sm btn-purple" onclick="alterarStatusVenda('${v.id}', 'PAGAMENTO_PENDENTE')">✓ Concluir Envio</button>`;
             }
 
-            let canalClass = 'badge-direto';
-            if (v.canal === 'Shopee') canalClass = 'badge-shopee';
-            if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
+            const canalNorm = normalizarCanal(v.canal);
+            const canalClass = obterBadgeCanalClass(canalNorm);
 
             const prazoIso = normalizarDataIso(v.prazoEnvio);
             const infoPrazo = obterClassePrazo(prazoIso, v.status);
@@ -2556,31 +3054,21 @@
                 ? `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(prazoIso)}</span>`
                 : '';
 
-            const editando = String(pedidoEditandoPrazoId) === String(v.id);
-            const editorHtml = editando ? `
-                <div class="edit-prazo-box">
-                    <input type="date" id="edit-prazo-input-${v.id}" value="${prazoIso}">
-                    <button type="button" class="btn btn-sm btn-success" onclick="salvarNovoPrazo('${v.id}')">Salvar</button>
-                    <button type="button" class="btn btn-sm btn-outline" onclick="cancelarEdicaoPrazo()">Cancelar</button>
-                </div>
-            ` : '';
-
             listaEl.innerHTML += `
                 <div class="list-item ${atrasado ? 'item-atrasado' : ''}">
                     <div style="flex: 1; min-width: 240px;">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-                            <span class="badge ${canalClass}">${v.canal || 'Direto'}</span>
+                            <span class="badge ${canalClass}">${canalNorm}</span>
                             <span class="item-title" style="margin:0; ${atrasado ? 'color: #7f1d1d;' : ''}">${v.cliente}</span>
                             ${badgeStatus}
                             ${prazoTagHtml}
                         </div>
                         <div class="item-meta"><strong>Itens:</strong> ${v.itensTexto}</div>
                         ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
-                        ${editorHtml}
                     </div>
                     <div class="order-actions">
                         ${acaoHtml}
-                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="abrirEdicaoPrazo('${v.id}')" title="Editar prazo de envio">📅</button>
+                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="abrirModalEdicaoPedido('${v.id}')" title="Editar pedido">✏️</button>
                         <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="excluirVenda('${v.id}')" title="Apagar pedido cancelado" style="color: var(--danger);">🗑</button>
                     </div>
                 </div>
@@ -2627,7 +3115,7 @@
                 if (buscarEmPedido) {
                     partes.push(
                         v.cliente,
-                        v.canal,
+                        normalizarCanal(v.canal),
                         v.obs,
                         v.data,
                         formatarPrazoBR(v.prazoEnvio),
@@ -2687,9 +3175,8 @@
                 acaoHtml = ``;
             }
 
-            let canalClass = 'badge-direto';
-            if (v.canal === 'Shopee') canalClass = 'badge-shopee';
-            if (v.canal === 'Mercado Livre') canalClass = 'badge-ml';
+            const canalNorm = normalizarCanal(v.canal);
+            const canalClass = obterBadgeCanalClass(canalNorm);
 
             let prazoHtml = '';
             const prazoIso = normalizarDataIso(v.prazoEnvio);
@@ -2698,20 +3185,11 @@
                 prazoHtml = `<span class="prazo-tag ${infoPrazo.classe}">${infoPrazo.prefixo} ${formatarPrazoBR(prazoIso)}</span>`;
             }
 
-            const editando = String(pedidoEditandoPrazoId) === String(v.id);
-            const editorHtml = editando ? `
-                <div class="edit-prazo-box">
-                    <input type="date" id="edit-prazo-input-${v.id}" value="${prazoIso}">
-                    <button type="button" class="btn btn-sm btn-success" onclick="salvarNovoPrazo('${v.id}')">Salvar</button>
-                    <button type="button" class="btn btn-sm btn-outline" onclick="cancelarEdicaoPrazo()">Cancelar</button>
-                </div>
-            ` : '';
-
             lista.innerHTML += `
                 <div class="list-item ${atrasado ? 'item-atrasado' : ''}">
                     <div style="flex: 1; min-width: 240px;">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-                            <span class="badge ${canalClass}">${v.canal || 'Direto'}</span>
+                            <span class="badge ${canalClass}">${canalNorm}</span>
                             <span class="item-title" style="margin:0; ${atrasado ? 'color: #7f1d1d;' : ''}">${v.cliente}</span>
                             ${badgeStatus}
                             ${prazoHtml}
@@ -2725,11 +3203,10 @@
                         </div>
                         <div class="item-meta" style="font-size: 0.78rem;">Pedido em: ${v.data}</div>
                         ${v.obs ? `<div class="item-meta" style="color: #b45309;">Obs: ${v.obs}</div>` : ''}
-                        ${editorHtml}
                     </div>
                     <div class="order-actions">
                         ${acaoHtml}
-                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="abrirEdicaoPrazo('${v.id}')" title="Editar prazo de envio">📅</button>
+                        <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="abrirModalEdicaoPedido('${v.id}')" title="Editar pedido">✏️</button>
                         <button type="button" class="btn btn-sm btn-outline btn-icon" onclick="excluirVenda('${v.id}')" title="Apagar pedido cancelado" style="color: var(--danger);">🗑</button>
                     </div>
                 </div>
@@ -2790,11 +3267,11 @@
         const resumoCanais = {
             "Shopee": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 },
             "Mercado Livre": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 },
-            "Direto": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 }
+            "TikTok Shop": { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 }
         };
 
         vendasFiltradas.forEach(v => {
-            const canal = v.canal || "Direto";
+            const canal = normalizarCanal(v.canal);
             if (!resumoCanais[canal]) {
                 resumoCanais[canal] = { pedidos: 0, qtd: 0, faturado: 0, taxas: 0, producao: 0, lucro: 0 };
             }
@@ -2862,7 +3339,7 @@
         const ordemCanais = [
             { nome: "Shopee", css: "shopee", badge: "badge-shopee" },
             { nome: "Mercado Livre", css: "ml", badge: "badge-ml" },
-            { nome: "Direto", css: "direto", badge: "badge-direto" }
+            { nome: "TikTok Shop", css: "tiktok", badge: "badge-tiktok" }
         ];
 
         ordemCanais.forEach(c => {
@@ -2894,9 +3371,7 @@
             tbodyCanal.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-muted);">Nenhuma venda encontrada para este filtro.</td></tr>`;
         } else {
             ultimoRelatorioCanalLinhas.forEach(r => {
-                let badgeClass = 'badge-direto';
-                if (r.canal === 'Shopee') badgeClass = 'badge-shopee';
-                if (r.canal === 'Mercado Livre') badgeClass = 'badge-ml';
+                const badgeClass = obterBadgeCanalClass(r.canal);
 
                 tbodyCanal.innerHTML += `
                     <tr>
