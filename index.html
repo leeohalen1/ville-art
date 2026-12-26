@@ -97,6 +97,77 @@
             padding: 4px;
         }
 
+        /* Box resumido / expansível de Fila de Produção */
+        .prod-queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            flex-wrap: wrap;
+        }
+
+        .prod-queue-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .prod-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .prod-chip.atrasado {
+            background: #7f1d1d;
+            border-color: #450a0a;
+            color: #ffffff;
+        }
+
+        .prod-chip.hoje {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .prod-chip.amanha {
+            background: #fff7ed;
+            border-color: #fdba74;
+            color: #9a3412;
+        }
+
+        .prod-chip.futuro {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .prod-chip small {
+            font-weight: 600;
+            opacity: 0.85;
+            font-size: 0.74rem;
+        }
+
+        .prod-queue-details {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            display: none;
+        }
+
+        .prod-queue-details.show {
+            display: block;
+        }
+
         /* Barra de busca + flags + dropdown Status em Pedidos Registrados */
         .pedidos-toolbar {
             display: flex;
@@ -380,20 +451,6 @@
             flex-wrap: wrap;
         }
 
-        .edit-prazo-box {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-
-        .edit-prazo-box input[type="date"] {
-            width: auto;
-            padding: 5px 8px;
-            font-size: 0.85rem;
-        }
-
         .finance-box {
             background: var(--bg);
             border: 1px solid var(--border);
@@ -447,7 +504,6 @@
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
         }
 
-        /* Card Hoje quando possui pedidos atrasados -> Vermelho Escuro */
         .deadline-card.hoje.tem-atrasado {
             background-color: #7f1d1d;
             border-color: #450a0a;
@@ -584,7 +640,6 @@
             flex-wrap: wrap;
         }
 
-        /* Item da lista atrasado -> Destaque Vermelho Escuro */
         .list-item.item-atrasado {
             background-color: #fef2f2;
             border: 2px solid #7f1d1d;
@@ -800,17 +855,6 @@
             color: #991b1b;
         }
 
-        .link-discreto {
-            background: none;
-            border: none;
-            padding: 0;
-            margin-top: 4px;
-            font-size: 0.72rem;
-            color: var(--primary);
-            text-decoration: underline;
-            cursor: pointer;
-        }
-
         #toast {
             position: fixed;
             bottom: 20px;
@@ -946,6 +990,50 @@
 
     <!-- ABA 1: VENDAS / PEDIDOS -->
     <div id="tab-vendas" class="tab-content active">
+
+        <!-- 1. FILA DE PRODUÇÃO (PRIORIDADE POR MENOR PRAZO) -->
+        <div class="card" style="padding: 16px 20px;">
+            <div class="prod-queue-header" onclick="toggleFilaProducao()">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <h2 style="margin: 0; font-size: 1.05rem;">Fila de Produção (A Fazer)</h2>
+                    <span class="badge badge-pendente" id="fila-prod-total-badge">0 un.</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline" id="btn-toggle-fila-prod">Expandir ▾</button>
+            </div>
+            <div class="prod-queue-chips" id="fila-prod-chips"></div>
+            <div class="prod-queue-details" id="fila-prod-details"></div>
+        </div>
+
+        <!-- 2. PEDIDOS PRÓXIMOS AO PRAZO DE ENVIO -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                <h2 style="margin: 0;">Pedidos Próximos ao Prazo de Envio</h2>
+                <div class="filters" style="margin-bottom: 0;">
+                    <button type="button" class="filter-btn active" id="prazo-filtro-todos" onclick="filtrarCanalPrazo('TODOS')">Todos</button>
+                    <button type="button" class="filter-btn" id="prazo-filtro-shopee" onclick="filtrarCanalPrazo('Shopee')">Shopee</button>
+                    <button type="button" class="filter-btn" id="prazo-filtro-ml" onclick="filtrarCanalPrazo('Mercado Livre')">Mercado Livre</button>
+                    <button type="button" class="filter-btn" id="prazo-filtro-tiktok" onclick="filtrarCanalPrazo('TikTok Shop')">TikTok Shop</button>
+                </div>
+            </div>
+            <div class="deadline-grid" id="prazos-proximos-grid"></div>
+            <div class="deadline-drawer" id="proximas-datas-container" style="display: none;">
+                <div class="deadline-drawer-header">
+                    <strong id="proximas-datas-titulo" style="font-size: 0.95rem;">Próximas Datas</strong>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="fecharProximasDatas()">Fechar ✕</button>
+                </div>
+                <div class="deadline-grid" id="proximas-datas-cards"></div>
+                <div class="upcoming-more-list" id="proximas-datas-extras" style="display: none;"></div>
+            </div>
+            <div class="deadline-drawer" id="prazos-lista-container" style="display: none;">
+                <div class="deadline-drawer-header">
+                    <strong id="prazos-lista-titulo" style="font-size: 0.95rem;"></strong>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="fecharDrawerPrazo()">Fechar ✕</button>
+                </div>
+                <div class="item-list" id="prazos-lista-itens"></div>
+            </div>
+        </div>
+
+        <!-- 3. REGISTRAR NOVA VENDA -->
         <div class="card">
             <h2>Registrar Nova Venda</h2>
 
@@ -1026,34 +1114,7 @@
             <button class="btn" id="btn-salvar-venda" onclick="registrarVenda()">Salvar Venda & Notificar</button>
         </div>
 
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
-                <h2 style="margin: 0;">Pedidos Próximos ao Prazo de Envio</h2>
-                <div class="filters" style="margin-bottom: 0;">
-                    <button type="button" class="filter-btn active" id="prazo-filtro-todos" onclick="filtrarCanalPrazo('TODOS')">Todos</button>
-                    <button type="button" class="filter-btn" id="prazo-filtro-shopee" onclick="filtrarCanalPrazo('Shopee')">Shopee</button>
-                    <button type="button" class="filter-btn" id="prazo-filtro-ml" onclick="filtrarCanalPrazo('Mercado Livre')">Mercado Livre</button>
-                    <button type="button" class="filter-btn" id="prazo-filtro-tiktok" onclick="filtrarCanalPrazo('TikTok Shop')">TikTok Shop</button>
-                </div>
-            </div>
-            <div class="deadline-grid" id="prazos-proximos-grid"></div>
-            <div class="deadline-drawer" id="proximas-datas-container" style="display: none;">
-                <div class="deadline-drawer-header">
-                    <strong id="proximas-datas-titulo" style="font-size: 0.95rem;">Próximas Datas</strong>
-                    <button type="button" class="btn btn-sm btn-outline" onclick="fecharProximasDatas()">Fechar ✕</button>
-                </div>
-                <div class="deadline-grid" id="proximas-datas-cards"></div>
-                <div class="upcoming-more-list" id="proximas-datas-extras" style="display: none;"></div>
-            </div>
-            <div class="deadline-drawer" id="prazos-lista-container" style="display: none;">
-                <div class="deadline-drawer-header">
-                    <strong id="prazos-lista-titulo" style="font-size: 0.95rem;"></strong>
-                    <button type="button" class="btn btn-sm btn-outline" onclick="fecharDrawerPrazo()">Fechar ✕</button>
-                </div>
-                <div class="item-list" id="prazos-lista-itens"></div>
-            </div>
-        </div>
-
+        <!-- 4. PEDIDOS REGISTRADOS -->
         <div class="card">
             <h2>Pedidos Registrados</h2>
             <div class="pedidos-toolbar">
@@ -1240,11 +1301,10 @@
                 </div>
 
                 <div class="kpi-grid" style="margin-bottom: 0;">
-                    <div class="kpi-card">
-                        <span>Saldo Inicial</span>
-                        <strong id="fin-kpi-inicial">R$ 0,00</strong>
-                        <small>Base de partida</small>
-                        <button type="button" class="link-discreto" onclick="toggleEditorSaldoInicial()">Editar saldo inicial</button>
+                    <div class="kpi-card" style="border-width: 2px;">
+                        <span>Saldo Atual em Caixa</span>
+                        <strong id="fin-kpi-atual">R$ 0,00</strong>
+                        <small>Inicial + (Vendas - Taxas) - Pagos</small>
                     </div>
                     <div class="kpi-card">
                         <span>(+) Vendas (Total - Taxas)</span>
@@ -1257,25 +1317,10 @@
                         <small>À vista + parcelas já quitadas</small>
                     </div>
                     <div class="kpi-card" style="border-width: 2px;">
-                        <span>Saldo Atual em Caixa</span>
-                        <strong id="fin-kpi-atual">R$ 0,00</strong>
-                        <small>Inicial + (Vendas - Taxas) - Pagos</small>
-                    </div>
-                    <div class="kpi-card" style="border-width: 2px;">
                         <span>Saldo Futuro (Longo Prazo)</span>
                         <strong id="fin-kpi-futuro">R$ 0,00</strong>
                         <small id="fin-kpi-parcelas-rest">Descontando R$ 0,00 a vencer</small>
                     </div>
-                </div>
-
-                <!-- Configurar Saldo Inicial (Oculto por padrão) -->
-                <div id="fin-editor-saldo-inicial" style="display: none; margin-top: 16px; background: var(--bg); padding: 14px; border-radius: 10px; border: 1px solid var(--border); gap: 10px; align-items: flex-end; flex-wrap: wrap;">
-                    <div style="flex: 1; min-width: 200px;">
-                        <label style="display: block; margin-bottom: 6px;">Ajustar Saldo Inicial (use "-" para negativo)</label>
-                        <input type="number" id="fin-input-saldo-inicial" step="0.01" placeholder="Ex: -1850.00">
-                    </div>
-                    <button type="button" class="btn btn-sm" id="btn-salvar-saldo-inicial" onclick="salvarSaldoInicial()">Salvar Saldo Inicial</button>
-                    <button type="button" class="btn btn-sm btn-outline" onclick="toggleEditorSaldoInicial(false)">Cancelar</button>
                 </div>
             </div>
 
@@ -1333,10 +1378,13 @@
                 <button type="button" class="btn" id="btn-salvar-despesa" onclick="registrarDespesa()">Lançar no Caixa</button>
             </div>
 
-            <!-- Lista de Compras e Dívidas (Parcelados do maior prazo ao menor primeiro) -->
+            <!-- Lista de Compras e Dívidas (Inicia Minimizada) -->
             <div class="card">
-                <h2>Suprimentos, Maquinário & Parcelamentos Lançados</h2>
-                <div class="item-list" id="fin-lista-despesas"></div>
+                <div onclick="toggleListaDespesas()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 10px; flex-wrap: wrap;">
+                    <h2 style="margin: 0;">Suprimentos, Maquinário & Parcelamentos Lançados</h2>
+                    <button type="button" class="btn btn-sm btn-outline" id="btn-toggle-despesas">Mostrar ▾</button>
+                </div>
+                <div class="item-list" id="fin-lista-despesas" style="display: none; margin-top: 16px;"></div>
             </div>
 
             <!-- Dashboard de Projeção Baseado nas Vendas a partir de 14/12/2026 -->
@@ -1486,6 +1534,8 @@
     const DATA_INICIO_PROJECAO = new Date(2026, 11, 14, 0, 0, 0, 0); // 14/12/2026
 
     let financeiroDesbloqueado = false;
+    let despesasAberto = false;
+    let filaProdExpandida = false;
 
     let produtos = [];
     let vendas = [];
@@ -1594,6 +1644,18 @@
         if (!iso) return String(prazoValor || "");
         const p = iso.split("-");
         return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function formatarPrazoCurtoBR(prazoIso) {
+        const iso = normalizarDataIso(prazoIso);
+        if (!iso) return "S/ prazo";
+        const hojeIso = getDataIsoOffset(0);
+        const amanhaIso = getDataIsoOffset(1);
+        if (iso < hojeIso) return "ATRASADO";
+        if (iso === hojeIso) return "Hoje";
+        if (iso === amanhaIso) return "Amanhã";
+        const p = iso.split("-");
+        return `${p[2]}/${p[1]}`;
     }
 
     function formatarDataTracoBR(dataIso) {
@@ -1707,6 +1769,7 @@
 
             mostrarSistema();
             renderProdutos();
+            renderFilaProducao();
             renderPrazosProximos();
             renderVendas();
             popularFiltroMeses();
@@ -1790,6 +1853,7 @@
             financeiroData = data.financeiro || { saldoInicial: 0, despesas: [] };
 
             renderProdutos();
+            renderFilaProducao();
             renderPrazosProximos();
             renderVendas();
             popularFiltroMeses();
@@ -1801,6 +1865,115 @@
         }
     }
 
+    // --- FILA DE PRODUÇÃO (RESUMO + EXPANSÃO POR MENOR PRAZO) ---
+    function toggleFilaProducao() {
+        filaProdExpandida = !filaProdExpandida;
+        const details = document.getElementById('fila-prod-details');
+        const btn = document.getElementById('btn-toggle-fila-prod');
+        if (details) details.classList.toggle('show', filaProdExpandida);
+        if (btn) btn.textContent = filaProdExpandida ? 'Recolher ▴' : 'Expandir ▾';
+    }
+
+    function renderFilaProducao() {
+        const badgeEl = document.getElementById('fila-prod-total-badge');
+        const chipsEl = document.getElementById('fila-prod-chips');
+        const detailsEl = document.getElementById('fila-prod-details');
+        if (!badgeEl || !chipsEl || !detailsEl) return;
+
+        const pendentes = vendas.filter(v => v.status === 'PENDENTE');
+        const mapa = {};
+        let totalUnidades = 0;
+
+        const hojeIso = getDataIsoOffset(0);
+        const amanhaIso = getDataIsoOffset(1);
+
+        pendentes.forEach(v => {
+            const prazoIso = normalizarDataIso(v.prazoEnvio) || '9999-12-31';
+            const itens = Array.isArray(v.itens) && v.itens.length > 0 ? v.itens : [];
+
+            itens.forEach(item => {
+                const nome = String(item.nome || 'Produto').trim();
+                const qtd = Number(item.qtd) || 0;
+                if (qtd <= 0) return;
+
+                totalUnidades += qtd;
+
+                if (!mapa[nome]) {
+                    mapa[nome] = {
+                        nome,
+                        qtd: 0,
+                        menorPrazo: prazoIso,
+                        porData: {}
+                    };
+                }
+                mapa[nome].qtd += qtd;
+                if (prazoIso < mapa[nome].menorPrazo) {
+                    mapa[nome].menorPrazo = prazoIso;
+                }
+                if (!mapa[nome].porData[prazoIso]) {
+                    mapa[nome].porData[prazoIso] = 0;
+                }
+                mapa[nome].porData[prazoIso] += qtd;
+            });
+        });
+
+        badgeEl.textContent = `${totalUnidades} un.`;
+
+        // Ordena do MENOR prazo (mais urgente) para o MAIOR prazo; empate -> maior quantidade
+        const lista = Object.values(mapa).sort((a, b) => {
+            if (a.menorPrazo !== b.menorPrazo) return a.menorPrazo.localeCompare(b.menorPrazo);
+            return b.qtd - a.qtd;
+        });
+
+        if (lista.length === 0) {
+            chipsEl.innerHTML = `<span style="font-size: 0.88rem; color: var(--text-muted);">Nenhum produto pendente de produção. 🎉</span>`;
+            detailsEl.innerHTML = '';
+            return;
+        }
+
+        chipsEl.innerHTML = lista.map(item => {
+            let cls = 'futuro';
+            if (item.menorPrazo < hojeIso) cls = 'atrasado';
+            else if (item.menorPrazo === hojeIso) cls = 'hoje';
+            else if (item.menorPrazo === amanhaIso) cls = 'amanha';
+
+            const prazoTxt = item.menorPrazo === '9999-12-31' ? 'S/ prazo' : formatarPrazoCurtoBR(item.menorPrazo);
+            return `<span class="prod-chip ${cls}">${item.qtd}x ${item.nome} <small>(${prazoTxt})</small></span>`;
+        }).join('');
+
+        detailsEl.innerHTML = `
+            <div class="table-wrapper" style="margin-bottom: 0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Total a Fazer</th>
+                            <th>Menor Prazo</th>
+                            <th>Distribuição por Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${lista.map(item => {
+                            const dist = Object.keys(item.porData).sort().map(dt => {
+                                const labelDt = dt === '9999-12-31' ? 'S/ prazo' : formatarPrazoCurtoBR(dt);
+                                return `<strong>${item.porData[dt]}x</strong> ${labelDt}`;
+                            }).join(' • ');
+                            const menorLabel = item.menorPrazo === '9999-12-31' ? 'Sem prazo' : formatarPrazoBR(item.menorPrazo);
+                            return `
+                                <tr>
+                                    <td><strong>${item.nome}</strong></td>
+                                    <td><strong>${item.qtd} un.</strong></td>
+                                    <td>${menorLabel}</td>
+                                    <td style="font-size: 0.84rem; color: var(--text-muted);">${dist}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
     // --- FUNÇÕES DO ESPAÇO FINANCEIRO / CAIXA ---
     function desbloquearFinanceiro(e) {
         e.preventDefault();
@@ -1810,7 +1983,6 @@
             document.getElementById('fin-pin-input').value = '';
             document.getElementById('fin-lock-screen').style.display = 'none';
             document.getElementById('fin-unlocked-content').style.display = 'block';
-            toggleEditorSaldoInicial(false);
             renderFinanceiro();
             showToast("Espaço Financeiro desbloqueado!");
         } else {
@@ -1822,21 +1994,23 @@
 
     function bloquearFinanceiro(notificar = true) {
         financeiroDesbloqueado = false;
+        despesasAberto = false;
         document.getElementById('fin-pin-input').value = '';
         document.getElementById('fin-lock-screen').style.display = 'block';
         document.getElementById('fin-unlocked-content').style.display = 'none';
-        toggleEditorSaldoInicial(false);
+        const lista = document.getElementById('fin-lista-despesas');
+        const btn = document.getElementById('btn-toggle-despesas');
+        if (lista) lista.style.display = 'none';
+        if (btn) btn.textContent = 'Mostrar ▾';
         if (notificar) showToast("Espaço Financeiro bloqueado.");
     }
 
-    function toggleEditorSaldoInicial(forcarEstado) {
-        const el = document.getElementById('fin-editor-saldo-inicial');
-        if (!el) return;
-        const mostrar = typeof forcarEstado === 'boolean' ? forcarEstado : (el.style.display === 'none');
-        el.style.display = mostrar ? 'flex' : 'none';
-        if (mostrar) {
-            document.getElementById('fin-input-saldo-inicial').focus();
-        }
+    function toggleListaDespesas() {
+        despesasAberto = !despesasAberto;
+        const lista = document.getElementById('fin-lista-despesas');
+        const btn = document.getElementById('btn-toggle-despesas');
+        if (lista) lista.style.display = despesasAberto ? 'flex' : 'none';
+        if (btn) btn.textContent = despesasAberto ? 'Ocultar ▴' : 'Mostrar ▾';
     }
 
     function alternarModalidadeFin() {
@@ -1850,50 +2024,6 @@
         const qtd = Math.max(1, parseInt(document.getElementById('fin-qtd-parcelas').value) || 1);
         const valParcela = total / qtd;
         document.getElementById('fin-preview-parcela').textContent = `${formatarMoeda(valParcela)} / mês`;
-    }
-
-    async function salvarSaldoInicial() {
-        const raw = document.getElementById('fin-input-saldo-inicial').value.replace(',', '.');
-        const valor = parseFloat(raw);
-        if (isNaN(valor)) {
-            showToast("Informe um valor válido para o saldo inicial.");
-            return;
-        }
-
-        const btn = document.getElementById('btn-salvar-saldo-inicial');
-        btn.disabled = true;
-        btn.textContent = "Gravando...";
-
-        const agora = new Date();
-        const dataStr = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-        try {
-            await enviarParaGoogle({
-                user: authData.user,
-                pass: authData.pass,
-                pin: PIN_FINANCEIRO,
-                acao: "SALVAR_SALDO_INICIAL",
-                data: dataStr,
-                valor
-            });
-
-            await new Promise(r => setTimeout(r, 1200));
-            const fullUrl = `${authData.url}?user=${encodeURIComponent(authData.user)}&pass=${encodeURIComponent(authData.pass)}`;
-            const resp = await fetch(fullUrl);
-            const data = await resp.json();
-
-            if (data.financeiro) {
-                financeiroData = data.financeiro;
-                renderFinanceiro();
-                toggleEditorSaldoInicial(false);
-                showToast("Saldo inicial atualizado e confirmado!");
-            }
-        } catch (err) {
-            showToast("Falha de rede ao salvar saldo inicial.");
-        } finally {
-            btn.disabled = false;
-            btn.textContent = "Salvar Saldo Inicial";
-        }
     }
 
     async function registrarDespesa() {
@@ -2007,7 +2137,6 @@
 
     function renderFinanceiro() {
         const saldoInicial = Number(financeiroData.saldoInicial) || 0;
-        document.getElementById('fin-input-saldo-inicial').value = saldoInicial;
 
         const receitaVendasMenosTaxas = vendas.reduce((acc, v) => {
             const valorMenosTaxa = (Number(v.total) || 0) - (Number(v.taxas) || 0);
@@ -2034,16 +2163,12 @@
         const saldoAtual = saldoInicial + receitaVendasMenosTaxas - totalJaPago;
         const saldoFuturo = saldoAtual - totalFuturoAPagar;
 
-        const elInicial = document.getElementById('fin-kpi-inicial');
-        elInicial.textContent = formatarMoeda(saldoInicial);
-        elInicial.style.color = saldoInicial >= 0 ? '#16a34a' : '#dc2626';
-
-        document.getElementById('fin-kpi-vendas').textContent = formatarMoeda(receitaVendasMenosTaxas);
-        document.getElementById('fin-kpi-pagos').textContent = formatarMoeda(totalJaPago);
-
         const elAtual = document.getElementById('fin-kpi-atual');
         elAtual.textContent = formatarMoeda(saldoAtual);
         elAtual.style.color = saldoAtual >= 0 ? '#16a34a' : '#dc2626';
+
+        document.getElementById('fin-kpi-vendas').textContent = formatarMoeda(receitaVendasMenosTaxas);
+        document.getElementById('fin-kpi-pagos').textContent = formatarMoeda(totalJaPago);
 
         const elFuturo = document.getElementById('fin-kpi-futuro');
         elFuturo.textContent = formatarMoeda(saldoFuturo);
@@ -2539,6 +2664,7 @@
         document.getElementById('venda-taxas').value = '0';
         carrinhoAtual = [];
         renderCart();
+        renderFilaProducao();
         renderPrazosProximos();
         renderVendas();
         btn.disabled = false;
@@ -2718,6 +2844,7 @@
         if (idx !== -1) vendas[idx] = atualizado;
 
         fecharModalEdicaoPedido();
+        renderFilaProducao();
         renderPrazosProximos();
         renderVendas();
         gerarRelatorio();
@@ -2743,6 +2870,7 @@
         if (!venda) return;
 
         venda.status = novoStatus;
+        renderFilaProducao();
         renderPrazosProximos();
         renderVendas();
 
@@ -2775,6 +2903,7 @@
         if (!confirmou) return;
 
         vendas.splice(idx, 1);
+        renderFilaProducao();
         renderPrazosProximos();
         renderVendas();
         gerarRelatorio();
@@ -2929,7 +3058,6 @@
 
         grid.innerHTML = '';
 
-        // Card 1: Hoje + Atrasados | Card 2: Amanhã
         [
             { offset: 0, titulo: "Hoje", css: "hoje", dataIso: hojeIso },
             { offset: 1, titulo: "Amanhã", css: "amanha", dataIso: amanhaIso }
@@ -2959,7 +3087,6 @@
             `;
         });
 
-        // Card 3: Próximas Datas (Resumo compacto)
         const totalFuturos = gruposFuturos.reduce((acc, g) => acc + g.pedidos.length, 0);
         const linhasResumo = gruposFuturos.length > 0
             ? `<div class="upcoming-summary-list">
